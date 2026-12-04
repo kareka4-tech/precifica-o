@@ -18,3 +18,7 @@
 .ec-nota{font:inherit;font-size:14px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;min-height:44px;resize:vertical}
 .ec-land-in{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center}
 @media (max-width:760px){.ec-form,.ec-land-in{grid-template-columns:1fr}.ec-cons-card{flex-direction:column;align-items:center;text-align:center}.ec-cons-links{justify-content:center}.ec-serv-ed{grid-template-columns:1fr}.ec-ped-top{flex-direction:column}}
+.ec-ver-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff4d6;border:2px solid #e0a43b;color:#5c3d00;padding:12px 18px;margin:12px 20px 0;border-radius:12px;font-size:15px}
+.ec-check{display:flex;gap:10px;align-items:flex-start;font-size:15px;background:var(--lime-soft);padding:12px 14px;border-radius:10px}.ec-check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--deep)}
+.ec-acesso-in p{margin:0 0 10px;font-size:15px;line-height:1.5}.ec-clis{display:flex;flex-direction:column;gap:10px}.ec-cli{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.ec-cli strong{display:block;font-size:16px}.ec-cli span,.ec-cli small{display:block;color:var(--muted);font-size:14px}
+@media (max-width:760px){.ec-cli{flex-direction:column;align-items:stretch}}
