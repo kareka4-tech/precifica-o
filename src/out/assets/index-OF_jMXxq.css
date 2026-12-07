@@ -124,3 +124,5 @@
 .pcp-mov .neg{color:var(--bad);font-weight:800}.pcp-mov .pos{color:var(--good);font-weight:800}.pcp-mov-t{color:var(--muted)}
 @media (max-width:760px){.pcp-mov{grid-template-columns:1fr 1fr}.pcp-abas button{flex:1;padding:9px 8px;font-size:14px}}
 .pcp-nec-row .btn-text{display:grid;place-items:center;padding:0;line-height:1}
+.tab[data-mp="estoque"]>:not(.tab-top):not(.mp-est){display:none!important}
+.mp-est{display:grid;gap:14px}
