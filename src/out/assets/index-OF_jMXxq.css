@@ -42,3 +42,50 @@
 .ec-cons-card:after{content:"30 anos";position:absolute;top:14px;right:-34px;transform:rotate(35deg);background:var(--lime);color:var(--deep);font-weight:800;font-size:12px;padding:4px 40px}
 @media (max-width:760px){.ec-land-num{grid-template-columns:1fr}}
 .ec-land-in>.ec-cons-card{align-self:center}
+/* 07/12/2026: PCP · Produção */
+.pcp{display:grid;gap:14px}
+.pcp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pcp-k{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:grid;gap:2px;box-shadow:var(--shadow)}
+.pcp-k small{color:var(--muted);font-weight:700;font-size:12.5px}
+.pcp-k b{font-family:var(--display);font-size:26px;color:var(--deep)}
+.pcp-k em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.pcp-k.bad{border-color:var(--bad);background:var(--bad-soft)}.pcp-k.bad b{color:var(--bad)}
+.pcp-k.ok b{color:var(--good)}
+.pcp-cap{display:grid;gap:10px}
+.pcp-cap-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pcp-cap-h div{display:grid;gap:2px}.pcp-cap-h small{color:var(--muted)}
+.pcp-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;align-items:end}
+.pcp-form label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--ink)}
+.pcp-form input,.pcp-form select{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:#fff;color:var(--ink)}
+.pcp-wide{grid-column:1/-1}
+.pcp-chk{display:flex!important;align-items:center;gap:8px}
+.pcp-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pcp-seg{display:flex;gap:6px;flex-wrap:wrap}
+.pcp-seg button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.pcp-seg button.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.pcp-nova{display:grid;gap:12px}
+.pcp-prev{background:var(--lime-soft);border-radius:10px;padding:10px 12px;font-weight:700;color:var(--deep)}
+.pcp-vazio{color:var(--muted);text-align:center;padding:24px}
+.pcp-lista{display:grid;gap:12px}
+.pcp-o{background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:var(--radius);padding:14px 16px;display:grid;gap:10px;box-shadow:var(--shadow)}
+.pcp-o.atrasa{border-left-color:var(--bad)}
+.pcp-o.pronta{border-left-color:var(--good);opacity:.85}.pcp-o.cancelada{border-left-color:var(--muted);opacity:.7}
+.pcp-o-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pcp-pos{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--deep);color:#fff;font-weight:800;flex:none}
+.pcp-o-t{flex:1;min-width:200px;display:grid}.pcp-o-t b{font-size:16px}.pcp-o-t small{color:var(--muted)}
+.pcp-st{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--deep)}
+.pcp-st.producao{background:var(--lime-soft)}.pcp-st.pronta{background:var(--good-soft);color:var(--good)}.pcp-st.urg{background:var(--bad-soft);color:var(--bad)}
+.pcp-grade{display:flex;flex-wrap:wrap;gap:6px}
+.pcp-grade span{border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:13px}
+.pcp-etapas{display:flex;flex-wrap:wrap;gap:6px}
+.pcp-etapas button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.pcp-etapas button:hover:not(:disabled){border-color:var(--green)}
+.pcp-etapas button.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.pcp-o-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pcp-o-info span{display:grid;gap:2px}
+.pcp-o-info small{color:var(--muted);font-size:12px;font-weight:700}
+.pcp-o-info b{font-size:15px}.pcp-o-info em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.pcp-o-info .bad b,.pcp-o-info .bad em{color:var(--bad)}.pcp-o-info .ok em{color:var(--good)}
+.pcp-barra{display:block;height:6px;border-radius:999px;background:var(--soft);overflow:hidden}.pcp-barra em{display:block;height:100%;background:var(--green)}
+.pcp-o-ac{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:760px){.pcp-kpis,.pcp-o-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
