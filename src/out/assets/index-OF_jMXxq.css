@@ -41,3 +41,4 @@
 .ec-cons-card{position:relative;overflow:hidden}
 .ec-cons-card:after{content:"30 anos";position:absolute;top:14px;right:-34px;transform:rotate(35deg);background:var(--lime);color:var(--deep);font-weight:800;font-size:12px;padding:4px 40px}
 @media (max-width:760px){.ec-land-num{grid-template-columns:1fr}}
+.ec-land-in>.ec-cons-card{align-self:center}
