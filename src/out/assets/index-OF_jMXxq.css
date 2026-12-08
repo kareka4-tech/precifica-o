@@ -108,7 +108,7 @@
 .pcp-cob input{width:110px}.pcp-addtam{flex:1;min-width:180px}.pcp-busca{flex:1;max-width:420px}
 .pcp-txt{width:100%;font-family:ui-monospace,monospace;font-size:14px}
 .pcp-nec-tab{display:grid;gap:3px;overflow-x:auto}
-.pcp-nec-row{display:grid;grid-template-columns:60px repeat(5,minmax(80px,1fr)) 36px;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:14px;min-width:600px}
+.pcp-nec-row{display:grid;grid-template-columns:60px repeat(6,minmax(80px,1fr)) 36px;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:14px;min-width:680px}
 .pcp-nec-row.h{background:none;font-size:12px;font-weight:800;color:var(--muted)}
 .pcp-nec-row.falta{background:var(--bad-soft)}.pcp-nec-row.falta b{color:var(--bad)}
 .pcp-nec-row input{width:100%;max-width:110px;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;background:#fff;color:var(--ink)}
@@ -126,3 +126,31 @@
 .pcp-nec-row .btn-text{display:grid;place-items:center;padding:0;line-height:1}
 .tab[data-mp="estoque"]>:not(.tab-top):not(.mp-est){display:none!important}
 .mp-est{display:grid;gap:14px}
+
+/* PCP: pedidos, carteira, compras, indicadores (08/12/2026) */
+.pcp-ped-row{display:grid;grid-template-columns:60px repeat(4,minmax(80px,1fr));gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--soft);font-size:14px;min-width:440px}
+.pcp-ped-row.h{background:none;font-size:12px;font-weight:800;color:var(--muted)}
+.pcp-ped-row.falta{background:var(--bad-soft)}
+.pcp-ped-row.falta b{color:var(--bad)}
+.pcp-cart{display:grid;gap:10px}
+.pcp-cart-tit{font-size:16px}
+.pcp-ind .pcp-kpis{margin-top:10px}
+.pcp-compras{display:grid;gap:10px}
+.pcp-forn{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px;background:var(--soft)}
+.pcp-forn-h{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:15px}
+.pcp-forn-l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.pcp-forn-l:last-of-type{border-bottom:none}
+.pcp-forn-l em{font-style:normal;color:var(--muted);font-size:13px}
+.ec-land-pcp .ec-pcp-in{display:grid;gap:12px}
+.ec-pcp-passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.ec-pcp-passos article{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.ec-pcp-passos b{font-family:var(--display);font-size:26px;color:var(--green-mid);flex:none;line-height:1}
+.ec-pcp-passos h3{font-size:19px;color:var(--deep);margin-bottom:6px}
+.ec-pcp-passos p{margin:0;font-size:16px}
+.ec-pcp-ind{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+.ec-pcp-ind div{background:var(--deep);color:#fff;border-radius:var(--radius);padding:16px 18px;display:grid;gap:4px}
+.ec-pcp-ind b{font-size:18px;color:var(--lime)}
+.ec-pcp-ind small{font-size:14px;opacity:.85}
+@media (max-width:900px){.ec-pcp-passos{grid-template-columns:1fr}.ec-pcp-ind{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.pcp-forn-l{grid-template-columns:minmax(0,1fr) auto}.pcp-forn-l em{display:none}}
+@media (max-width:560px){.pcp-ped-row{grid-template-columns:44px repeat(4,minmax(0,1fr));min-width:0;gap:6px;font-size:13px}.pcp-ped-row.h{font-size:11px}}
