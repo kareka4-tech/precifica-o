@@ -154,3 +154,4 @@
 @media (max-width:900px){.ec-pcp-passos{grid-template-columns:1fr}.ec-pcp-ind{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.pcp-forn-l{grid-template-columns:minmax(0,1fr) auto}.pcp-forn-l em{display:none}}
 @media (max-width:560px){.pcp-ped-row{grid-template-columns:44px repeat(4,minmax(0,1fr));min-width:0;gap:6px;font-size:13px}.pcp-ped-row.h{font-size:11px}}
+.assure.creator{display:block;line-height:1.65;max-width:560px}.assure.creator a{display:inline;font-weight:700;color:var(--deep);text-decoration:underline;text-decoration-color:var(--lime);text-underline-offset:3px;white-space:nowrap}
