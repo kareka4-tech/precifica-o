@@ -24,7 +24,7 @@
 @media (max-width:760px){.ec-cli{flex-direction:column;align-items:stretch}}
 .ec-aviso-novos{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--lime-soft);border:2px solid var(--lime-2);color:var(--deep);padding:12px 18px;margin:12px 20px 0;border-radius:12px;font-size:15px}
 .ec-cons-links .btn-ghost{background:transparent!important;color:#fff!important;border:2px solid #ffffffaa!important;display:inline-flex;align-items:center;padding:12px 20px;border-radius:10px;font-weight:700}
-.admin-table.clientes .thead,.admin-table.clientes .trow{grid-template-columns:minmax(190px,1.4fr) minmax(190px,1.3fr) 140px 90px 150px 120px;min-width:900px;align-items:center}.adm-busca{max-width:300px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:transparent;color:inherit}.adm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}.adm-leg{padding:8px 14px 12px}
+.admin-table.clientes .thead,.admin-table.clientes .trow{grid-template-columns:minmax(170px,1.3fr) minmax(180px,1.2fr) 120px 80px 130px 110px 250px;min-width:1080px;align-items:center}.adm-busca{max-width:300px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:transparent;color:inherit}.adm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}.adm-leg{padding:8px 14px 12px}
 /* 07/12/2026: seção do consultor mais agradável (30 anos, marcas, especialidades) */
 .ec-land{background:linear-gradient(180deg,var(--soft),transparent);border-radius:24px;padding-top:36px;padding-bottom:36px}
 .ec-land-in{align-items:stretch}
@@ -155,3 +155,10 @@
 @media (max-width:560px){.pcp-forn-l{grid-template-columns:minmax(0,1fr) auto}.pcp-forn-l em{display:none}}
 @media (max-width:560px){.pcp-ped-row{grid-template-columns:44px repeat(4,minmax(0,1fr));min-width:0;gap:6px;font-size:13px}.pcp-ped-row.h{font-size:11px}}
 .assure.creator{display:block;line-height:1.65;max-width:560px}.assure.creator a{display:inline;font-weight:700;color:var(--deep);text-decoration:underline;text-decoration-color:var(--lime);text-underline-offset:3px;white-space:nowrap}
+.adm-ac{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.adm-chip{font-style:normal;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.adm-chip.ok{background:#e6f4ea;color:#2e7d4f}.adm-chip.bloq{background:#fde8e8;color:#b42318}.adm-chip.adm{background:#eef3d6;color:#4d6b12}
+.adm-ac .adm-del{color:#b42318;border-color:#f1b5b0}
+.ec-bloq{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg,#f6f7f2)}
+.ec-bloq-box{max-width:440px;width:100%;background:#fff;border:1px solid var(--line,#e3e6dc);border-radius:18px;padding:28px;display:grid;gap:14px;text-align:center;justify-items:center}
+.ec-bloq-box h2{margin:0;color:var(--deep,#17342b)}.ec-bloq-box p{margin:0;color:#61716b;font-size:16px;line-height:1.5}
