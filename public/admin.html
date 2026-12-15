@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel — Meu Jogo Favorito</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+.lin { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 8px; }
+.lin h3 { font-size: 20px; } .lin small { color: var(--mut); }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { font-weight: 800; font-size: 13px; padding: 3px 10px; border-radius: 99px; background: var(--line); }
+.pill.pago { background: #c9f2ec; color: #0b5d55; } .pill.aguardando { background: #ffe9b3; color: #7a5200; } .pill.bloqueado { background: #ffd9cf; color: #8a2a17; }
+.kpi { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0 18px; } .kpi div { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; font-weight: 800; }
+</style></head><body>
+<header class="wrap nav"><a class="logo" href="/"><i>🎮</i>Painel</a><button class="btn sm" id="sair">Sair</button></header>
+<main class="wrap" style="padding-bottom:40px">
+  <form id="login" class="form" style="max-width:420px"><div class="campo"><label for="k">Senha do painel</label><input id="k" type="password" autocomplete="current-password"></div><button class="btn sol">Entrar</button><p class="erro" id="e" hidden></p></form>
+  <div id="p" hidden><input id="busca" placeholder="Pesquisar criança, responsável, WhatsApp ou código"><div class="kpi" id="kpi"></div><div id="l" style="display:grid;gap:10px"></div></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+let K = ''; try { K = sessionStorage.getItem('mjk') || ''; } catch {}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let D = null;
+async function api(b) {
+  const r = await fetch('/api/admin', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin': K }, body: JSON.stringify(b || {}) });
+  const d = await r.json(); if (!r.ok) throw new Error(d.erro || 'Erro'); return d;
+}
+function dt(s) { return s ? new Date(s).toLocaleDateString('pt-BR') : '—'; }
+function mostra() {
+  const q = $('#busca').value.toLowerCase();
+  const f = D.lista.filter((x) => !q || [x.crianca, x.responsavel, x.whats, x.codigo].join(' ').toLowerCase().includes(q));
+  $('#kpi').innerHTML = `<div>${D.resumo.ativos} ativos</div><div>${D.resumo.aguardando} aguardando pagamento</div><div>${Number(D.resumo.total).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} recebidos</div>`;
+  $('#l').innerHTML = f.map((x) => `<div class="lin"><div class="acts" style="justify-content:space-between"><h3>${esc(x.crianca)}, ${x.idade} anos</h3><span class="pill ${x.status}">${x.status}</span></div>
+    <small>${esc(x.responsavel)} · WhatsApp ${esc(x.whats)} · ${x.jogos.length} jogo(s) · R$ ${Number(x.valor).toFixed(2).replace('.', ',')} · criado ${dt(x.criado_em)} · vale até ${dt(x.valido_ate)}</small>
+    <small>Link: <b>${location.origin}/j/${esc(x.codigo)}</b></small>
+    <div class="acts">${x.status !== 'pago' ? `<button class="btn sm sol" data-a="liberar" data-c="${x.codigo}">Pagou: liberar 1 ano</button>` : ''}<button class="btn sm" data-a="dias" data-c="${x.codigo}">+30 dias</button>${x.status === 'bloqueado' ? `<button class="btn sm" data-a="desbloquear" data-c="${x.codigo}">Desbloquear</button>` : `<button class="btn sm" data-a="bloquear" data-c="${x.codigo}">Bloquear</button>`}</div></div>`).join('') || '<p>Nenhum jogo ainda.</p>';
+}
+async function abre(b) { try { D = await api(b); $('#login').hidden = true; $('#p').hidden = false; mostra(); } catch (x) { $('#e').textContent = x.message; $('#e').hidden = false; $('#login').hidden = false; $('#p').hidden = true; } }
+$('#login').onsubmit = (e) => { e.preventDefault(); K = $('#k').value; try { sessionStorage.setItem('mjk', K); } catch {} abre(); };
+$('#l').onclick = (e) => { const b = e.target.closest('[data-a]'); if (b) abre({ a: b.dataset.a, codigo: b.dataset.c, dias: 30 }); };
+$('#busca').oninput = mostra;
+$('#sair').onclick = () => { try { sessionStorage.removeItem('mjk'); } catch {} location.reload(); };
+if (K) abre();
+</script>
+</body></html>
