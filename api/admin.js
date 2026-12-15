@@ -21,6 +21,13 @@ export default async function handler(req, res) {
     await prepara();
     const b = req.method === "POST" ? await corpo(req) : {};
     const c = limpa(b.codigo, 40);
+    if (b.a === "pacote" && c) { // pagou o pacote pedido: libera todos os jogos prontos (ou os do pacote) e renova 6 meses
+      const { JOGOS, PRECO } = await import("./catalogo.js");
+      const [p] = await sql`select quer, jogos from mj_pedidos where codigo = ${c}`;
+      const pk = PRECO.pacotes.find((x) => x.id === p?.quer), prontos = JOGOS.filter((j) => j.pronto).map((j) => j.id);
+      const jogos = !pk || !pk.jogos ? prontos : [...new Set([...(p.jogos || []), ...prontos])].slice(0, pk.jogos);
+      await sql`update mj_pedidos set jogos = ${JSON.stringify(jogos)}::jsonb, pacote = ${pk?.id || 'todos'}, valor = valor + ${pk?.preco || 0}, quer = null, status = 'pago', pago_em = now(), valido_ate = now() + interval '6 months' where codigo = ${c}`;
+    }
     if (b.a === "liberar" && c) await sql`update mj_pedidos set status = 'pago', pago_em = coalesce(pago_em, now()), valido_ate = coalesce(valido_ate, now() + interval '6 months') where codigo = ${c}`;
     else if (b.a === "dias" && c) { const d = Math.max(1, Math.min(730, Number(b.dias) || 30)); await sql`update mj_pedidos set status = 'pago', valido_ate = greatest(coalesce(valido_ate, now()), now()) + make_interval(days => ${d}) where codigo = ${c}`; }
     else if (b.a === "bloquear" && c) await sql`update mj_pedidos set status = 'bloqueado' where codigo = ${c}`;
@@ -33,12 +40,12 @@ export default async function handler(req, res) {
     if (b.a === "responder" && Number(b.id)) await sql`update mj_chamados set resposta = ${limpa(b.resposta, 1000)}, status = 'respondido', respondido_em = now() where id = ${Number(b.id)}`;
     if (b.a === "fechar" && Number(b.id)) await sql`update mj_chamados set status = 'fechado' where id = ${Number(b.id)}`;
     const chamados = await sql`select h.id, h.tipo, h.texto, h.resposta, h.status, h.contato, h.criado_em, c.whats, c.email from mj_chamados h left join mj_contas c on c.id = h.conta_id order by (h.status = 'aberto') desc, h.criado_em desc limit 100`;
-    const lista = await sql`select p.codigo, p.crianca, p.idade, p.jogos, p.responsavel, p.whats, c.email, p.valor, p.status, p.pago_em, p.valido_ate, p.criado_em from mj_pedidos p left join mj_contas c on c.id = p.conta_id order by p.criado_em desc limit 300`;
+    const lista = await sql`select p.codigo, p.pacote, p.quer, p.crianca, p.idade, p.jogos, p.responsavel, p.whats, c.email, p.valor, p.status, p.pago_em, p.valido_ate, p.criado_em from mj_pedidos p left join mj_contas c on c.id = p.conta_id order by p.criado_em desc limit 300`;
     const [r] = await sql`select count(*) filter (where status = 'pago' and (valido_ate is null or valido_ate > now()))::int as ativos,
       coalesce(sum(valor) filter (where status = 'pago'), 0)::numeric as total,
       coalesce(sum(valor) filter (where status = 'pago' and pago_em >= date_trunc('month', now())), 0)::numeric as mes,
       coalesce(sum(valor) filter (where status = 'pago' and pago_em >= date_trunc('day', now())), 0)::numeric as hoje,
-      count(*) filter (where status = 'aguardando')::int as aguardando,
+      count(*) filter (where status = 'aguardando' or quer is not null)::int as aguardando, count(*) filter (where pacote = 'gratis')::int as gratis,
       count(*) filter (where status = 'pago' and valido_ate between now() and now() + interval '30 days')::int as vencendo,
       (select count(*)::int from mj_contas) as contas from mj_pedidos`;
     return json(res, 200, { lista, chamados, resumo: { ...r, abertos: chamados.filter((x) => x.status === "aberto").length }, novaSenha });

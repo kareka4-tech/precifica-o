@@ -53,7 +53,7 @@ function resumo() {
     <div class="kpi"><small>Vendido no mês</small><b>${brl(r.mes)}</b></div>
     <div class="kpi"><small>Total recebido</small><b>${brl(r.total)}</b></div>
     <div class="kpi"><small>Jogos ativos</small><b>${r.ativos}</b></div>
-    <div class="kpi"><small>Contas de pais</small><b>${r.contas}</b></div>
+    <div class="kpi"><small>Contas de pais</small><b>${r.contas}</b></div><div class="kpi"><small>Jogos grátis criados</small><b>${r.gratis || 0}</b></div>
     <div class="kpi ${r.aguardando ? 'alerta' : ''}"><small>Aguardando pagamento</small><b>${r.aguardando}</b></div>
     <div class="kpi ${r.vencendo ? 'alerta' : ''}"><small>Vencem em 30 dias</small><b>${r.vencendo}</b></div>
     <div class="kpi ${r.abertos ? 'alerta' : ''}"><small>Chamados abertos</small><b>${r.abertos}</b></div></div>`;
@@ -62,11 +62,11 @@ function resumo() {
 function clientes() {
   const q = $('#busca').value.toLowerCase();
   const f = D.lista.filter((x) => !q || [x.crianca, x.responsavel, x.whats, x.email, x.codigo].join(' ').toLowerCase().includes(q));
-  $('#l').innerHTML = f.map((x) => `<div class="lin"><div class="acts" style="justify-content:space-between"><h3>${esc(x.crianca)}, ${x.idade} anos</h3><span class="pill ${x.status}">${x.status}</span></div>
+  $('#l').innerHTML = f.map((x) => `<div class="lin"><div class="acts" style="justify-content:space-between"><h3>${esc(x.crianca)}, ${x.idade} anos</h3><span class="pill ${x.status}">${x.pacote === 'gratis' ? 'grátis' : x.status}</span></div>${x.quer ? `<small style="color:var(--coral);font-weight:800">Quer liberar: ${esc(x.quer)}</small>` : ''}
     <small>${esc(x.responsavel)} · ${wa(x.whats)} ${x.email ? '· ' + esc(x.email) : ''}</small>
     <small>${x.jogos.length} jogo(s) · ${brl(x.valor)} · criado ${dt(x.criado_em)} · vale até ${dt(x.valido_ate)}</small>
     <small>Link: <b>${location.origin}/j/${esc(x.codigo)}</b></small>
-    <div class="acts">${x.status !== 'pago' ? `<button class="btn sm sol" data-a="liberar" data-c="${x.codigo}">Pagou: liberar 6 meses</button>` : ''}<button class="btn sm" data-a="dias" data-c="${x.codigo}">+30 dias</button><button class="btn sm" data-a="senha" data-c="${x.codigo}">Nova senha</button>${x.status === 'bloqueado' ? `<button class="btn sm" data-a="desbloquear" data-c="${x.codigo}">Desbloquear</button>` : `<button class="btn sm" data-a="bloquear" data-c="${x.codigo}">Bloquear</button>`}</div></div>`).join('') || '<p>Nenhum cliente ainda.</p>';
+    <div class="acts">${x.quer ? `<button class="btn sm cor" data-a="pacote" data-c="${x.codigo}">Pagou: liberar pacote</button>` : ''}${x.status !== 'pago' ? `<button class="btn sm sol" data-a="liberar" data-c="${x.codigo}">Pagou: liberar 6 meses</button>` : ''}<button class="btn sm" data-a="dias" data-c="${x.codigo}">+30 dias</button><button class="btn sm" data-a="senha" data-c="${x.codigo}">Nova senha</button>${x.status === 'bloqueado' ? `<button class="btn sm" data-a="desbloquear" data-c="${x.codigo}">Desbloquear</button>` : `<button class="btn sm" data-a="bloquear" data-c="${x.codigo}">Bloquear</button>`}</div></div>`).join('') || '<p>Nenhum cliente ainda.</p>';
 }
 function chamados() {
   $('#ch').innerHTML = D.chamados.map((h) => `<div class="lin"><div class="acts" style="justify-content:space-between"><h3>${h.tipo === 'senha' ? '🔑 Esqueceu a senha' : '💬 Ajuda'}</h3><span class="pill ${h.status}">${h.status}</span></div>

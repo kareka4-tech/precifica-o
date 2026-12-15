@@ -7,7 +7,7 @@ export default async function handler(req, res) {
     const u = new URL(req.url, "http://x"), c = limpa(u.searchParams.get("c"), 40);
     if (!c) return json(res, 404, { erro: "Link inválido." });
     if (!sql) return json(res, 503, { erro: "Site em configuração." });
-    const [p] = await sql`select codigo, crianca, idade, sexo, familia, jogos, status, valido_ate from mj_pedidos where codigo = ${c}`;
+    const [p] = await sql`select codigo, crianca, idade, sexo, familia, jogos, status, valido_ate, pacote, quer from mj_pedidos where codigo = ${c}`;
     if (!p) return json(res, 404, { erro: "Este link não existe. Confira se copiou certinho." });
     if (p.status === "bloqueado") return json(res, 403, { status: "bloqueado", erro: "Este jogo está pausado. Fale com a gente no WhatsApp." });
     if (p.status !== "pago") return json(res, 402, { status: p.status, erro: "O jogo ainda está esperando o pagamento." });
@@ -18,6 +18,6 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true });
     }
     const pr = await sql`select jogo, fase from mj_progresso where codigo = ${c}`;
-    return json(res, 200, { codigo: p.codigo, crianca: p.crianca, idade: p.idade, sexo: p.sexo, familia: p.familia, jogos: p.jogos, validoAte: p.valido_ate, progresso: Object.fromEntries(pr.map((r) => [r.jogo, r.fase])) });
+    return json(res, 200, { codigo: p.codigo, crianca: p.crianca, idade: p.idade, sexo: p.sexo, familia: p.familia, jogos: p.jogos, validoAte: p.valido_ate, gratis: p.pacote === 'gratis', quer: p.quer, progresso: Object.fromEntries(pr.map((r) => [r.jogo, r.fase])) });
   } catch (e) { console.error("jogo", e); return json(res, 500, { erro: "Não consegui abrir agora. Tente de novo." }); }
 }

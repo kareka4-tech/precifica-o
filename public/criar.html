@@ -8,11 +8,11 @@
 </head><body>
 <header class="wrap nav"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a></header>
 <main class="wrap" style="max-width:760px;padding-bottom:60px">
-  <h1 style="font-size:clamp(32px,5vw,48px);margin:8px 0 6px">Crie o jogo do seu filho</h1>
+  <h1 style="font-size:clamp(32px,5vw,48px);margin:8px 0 6px" id="tit">Crie o jogo do seu filho</h1>
   <p class="sub">Os nomes aparecem dentro dos jogos. Use só o primeiro nome.</p>
   <form class="form" id="f" novalidate>
     <div class="dois">
-      <div class="campo"><label for="crianca">Nome da criança</label><input id="crianca" maxlength="24" autocomplete="off" placeholder="Ex.: Ariella"></div>
+      <div class="campo"><label for="crianca">Nome da criança</label><input id="crianca" maxlength="24" autocomplete="off" placeholder="Ex.: Laura"></div>
       <div class="campo"><label for="idade">Idade</label>
         <select id="idade"><option value="">Escolha</option></select>
         <small>A dificuldade se ajusta à idade.</small></div>
@@ -45,6 +45,7 @@
 <script>
 const QUEM = ['Mamãe', 'Papai', 'Vovó', 'Vovô', 'Titia', 'Titio', 'Dinda', 'Dindo', 'Irmã', 'Irmão', 'Primo', 'Prima', 'Amigo', 'Amiga'];
 const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 for (let i = 2; i <= 14; i++) $('#idade').insertAdjacentHTML('beforeend', `<option value="${i}">${i} anos</option>`);
 function linha(q = 'Mamãe', n = '') {
   const d = document.createElement('div'); d.className = 'fam-l';
@@ -56,17 +57,20 @@ linha('Mamãe'); linha('Papai');
 $('#mais').onclick = () => { if ($('#fam').children.length < 10) linha('Vovó'); };
 let CAT = null;
 const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const PAC = new URLSearchParams(location.search).get('pacote') || '';
+const PAC = new URLSearchParams(location.search).get('pacote') || '', GRATIS = !PAC;
+if (GRATIS) { document.getElementById('tit').textContent = 'Crie um jogo grátis para o seu filho'; }
 function valor(n) { const P = CAT.preco.pacotes, p = P.find((x) => x.id === PAC); if (p && (!p.jogos || n <= p.jogos)) return p.preco; const ps = P.filter((x) => x.jogos && n <= x.jogos).sort((a, b) => a.preco - b.preco)[0]; return Math.min(n * CAT.preco.avulso, ps ? ps.preco : Infinity, P.find((x) => !x.jogos).preco); }
 function soma() {
   const n = document.querySelectorAll('#esc input:checked').length;
   document.querySelectorAll('#esc label').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
-  $('#tot').textContent = n ? `${n} jogo${n > 1 ? 's' : ''} · ${brl(valor(n))} · 6 meses` : 'Escolha os jogos';
+  $('#tot').textContent = GRATIS ? '1 jogo · Grátis · 6 meses' : n ? `${n} jogo${n > 1 ? 's' : ''} · ${brl(valor(n))} · 6 meses` : 'Escolha os jogos';
+  $('#ir').textContent = GRATIS ? 'Criar meu jogo grátis' : 'Pagar com Pix';
 }
 (async () => {
   CAT = await (await fetch('/api/catalogo')).json();
   const pre = new URLSearchParams(location.search).get('jogo');
-  $('#esc').innerHTML = CAT.jogos.map((j) => `<label class="${j.pronto ? '' : 'off'}"><input type="checkbox" value="${j.id}" ${j.pronto ? '' : 'disabled'} ${j.pronto && (PAC === 'todos' || !pre || pre === j.id) ? 'checked' : ''}><span><b>${j.nome}</b><br><small>${j.pronto ? `a partir de ${j.idade.replace('+', '')} anos · <a href="/testar/${j.id}" target="_blank">testar</a>` : 'em breve'}</small></span></label>`).join('');
+  const tipo = GRATIS ? 'radio' : 'checkbox', prim = CAT.jogos.find((j) => j.pronto && (!pre || j.id === pre)) || CAT.jogos[0];
+  $('#esc').innerHTML = (GRATIS ? '<p class="aviso" style="grid-column:1/-1;margin:0">Escolha 1 jogo grátis. Os outros aparecem dentro do jogo para você liberar quando quiser.</p>' : '') + CAT.jogos.map((j) => `<label class="${j.pronto ? '' : 'off'}"><input type="${tipo}" name="jg" value="${j.id}" ${j.pronto ? '' : 'disabled'} ${j.pronto && (GRATIS ? j.id === prim.id : (PAC === 'todos' || !pre || pre === j.id)) ? 'checked' : ''}><span><b>${j.nome}</b><br><small>${j.pronto ? `a partir de ${j.idade.replace('+', '')} anos · <a href="/testar/${j.id}" target="_blank">testar</a>` : 'em breve'}</small></span></label>`).join('');
   $('#esc').onchange = soma; soma();
 })();
 $('#f').onsubmit = async (e) => {
@@ -74,7 +78,7 @@ $('#f').onsubmit = async (e) => {
   const body = {
     crianca: $('#crianca').value, sexo: document.querySelector('input[name=sexo]:checked')?.value || '', idade: $('#idade').value, responsavel: $('#resp').value, whats: $('#whats').value,
     familia: [...document.querySelectorAll('.fam-l')].map((l) => ({ quem: l.querySelector('select').value, nome: l.querySelector('input').value })),
-    jogos: [...document.querySelectorAll('#esc input:checked')].map((i) => i.value), email: $('#email').value, senha: $('#senha').value, pacote: PAC,
+    jogos: [...document.querySelectorAll('#esc input:checked')].map((i) => i.value), email: $('#email').value, senha: $('#senha').value, pacote: PAC, gratis: GRATIS,
   };
   try {
     const r = await fetch('/api/pedido', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -82,15 +86,18 @@ $('#f').onsubmit = async (e) => {
     if (!r.ok) throw new Error(d.erro || 'Não consegui criar agora.');
     $('#f').hidden = true;
     const link = `${location.origin}/j/${d.codigo}`;
-    $('#pago').hidden = false;
-    $('#pago').innerHTML = `<h2 style="font-size:30px">Quase pronto! 🎉</h2>
-      <p>O jogo de <b>${body.crianca}</b> está criado. Total: <b>${brl(d.valor)}</b>.</p>
-      <div class="aviso">O pagamento por Pix aparece aqui assim que estiver ativo. Por enquanto, fale com a gente no WhatsApp para pagar e liberar.</div>
-      <p>Guarde o link do jogo. Ele abre assim que o pagamento for confirmado:</p>
-      <p style="word-break:break-all"><b>${link}</b></p>
-      <div class="cta"><button class="btn sm" type="button" id="cp">Copiar link</button><a class="btn sm cor" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Jogo da ' + body.crianca + ' 🎮 ' + link)}">Mandar o link no meu WhatsApp</a></div>
-      <p><small>Perdeu o link? Entre em <a href="/meus">Meus jogos</a> com o seu WhatsApp e a senha.</small></p>`;
-    $('#cp').onclick = () => navigator.clipboard?.writeText(link).then(() => ($('#cp').textContent = 'Copiado!'), () => {});
+    const pronto = () => {
+      $('#pago').hidden = false;
+      $('#pago').innerHTML = `<h2 style="font-size:32px">O jogo de ${esc(body.crianca)} está pronto! 🎉</h2>
+        <p class="lk" style="word-break:break-all"><b>${link}</b></p>
+        <div class="cta"><a class="btn cor" href="${link}" target="_blank" rel="noopener">▶ Jogar agora</a><button class="btn sm" type="button" id="cp">Copiar link</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Jogo da ' + body.crianca + ' 🎮 ' + link)}">Mandar no meu WhatsApp</a></div>
+        ${GRATIS ? `<div class="aviso">Gostou? Libere <b>todos os jogos</b> para ${esc(body.crianca)} por ${brl(CAT.preco.pacotes.find((x) => !x.jogos).preco)}, no mesmo link.<br><button class="btn sm sol" type="button" id="up" style="margin-top:8px">Liberar todos os jogos</button></div>` : ''}
+        <p><small>Perdeu o link? Entre em <a href="/meus">Meus jogos</a> com o seu WhatsApp ou e-mail e a senha.</small></p>`;
+      $('#cp').onclick = () => navigator.clipboard?.writeText(link).then(() => ($('#cp').textContent = 'Copiado!'), () => {});
+      const up = $('#up'); if (up) up.onclick = async () => (await import('/js/pix.js')).pagarPix({ codigo: d.codigo, pacote: 'todos', titulo: 'Liberar todos os jogos', onPago: () => { up.closest('.aviso').innerHTML = '<b>Todos os jogos liberados! ✔</b>'; } });
+    };
+    if (d.status === 'pago') pronto();
+    else (await import('/js/pix.js')).pagarPix({ codigo: d.codigo, titulo: `Jogos de ${body.crianca}`, onPago: pronto });
   } catch (x) { $('#erro').textContent = x.message; $('#erro').hidden = false; }
   finally { $('#ir').disabled = false; }
 };

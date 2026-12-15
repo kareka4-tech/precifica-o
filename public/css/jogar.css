@@ -34,3 +34,7 @@
 .hub h1 span { color: var(--sun); }
 .venceu > div { background: var(--card); border: 2px solid var(--line); box-shadow: 0 8px 0 #1d235014; }
 .fala { background: var(--card); border: 2px solid var(--line); }
+.mais { margin: 28px 0 14px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: linear-gradient(135deg, #2ea8ff, #7c4dff); color: #fff; border-radius: 22px; padding: 18px 20px; }
+.mais h2 { font-size: 26px; } .mais p { margin: 4px 0 0; color: #eef0ff; }
+.card.tranca { cursor: pointer; opacity: .78; filter: grayscale(.35); }
+.card.tranca small { color: var(--grape); font-weight: 800; }

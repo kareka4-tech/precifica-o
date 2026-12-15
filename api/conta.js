@@ -30,7 +30,7 @@ export default async function handler(req, res) {
       await sql`update mj_pedidos set familia = ${JSON.stringify(fam)}::jsonb where codigo = ${limpa(b.codigo, 40)} and conta_id = ${c.id}`;
     }
     const chamados = await sql`select id, texto, resposta, status, criado_em from mj_chamados where conta_id = ${c.id} and tipo = 'ajuda' order by criado_em desc limit 20`;
-    const lista = await sql`select codigo, crianca, idade, familia, jogos, status, valor, valido_ate, criado_em from mj_pedidos where conta_id = ${c.id} order by criado_em desc`;
+    const lista = await sql`select codigo, crianca, idade, familia, jogos, pacote, status, valor, valido_ate, criado_em from mj_pedidos where conta_id = ${c.id} order by criado_em desc`;
     return json(res, 200, { lista, chamados });
   } catch (e) { console.error("conta", e); return json(res, 500, { erro: "Não consegui entrar agora. Tente de novo." }); }
 }

@@ -57,7 +57,9 @@ function fim(d) {
   app.innerHTML = `<main class="wrap fim"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>
     <h1 style="font-size:34px">${venc ? `O jogo ${d.crianca ? 'de ' + esc(d.crianca) + ' ' : ''}venceu` : 'Ops!'}</h1>
     <p>${esc(d.erro || 'Não consegui abrir este jogo.')}</p>
-    ${venc ? '<a class="btn cor" href="/criar">Renovar</a>' : '<a class="btn" href="/">Ir para o site</a>'}</main>`;
+    ${venc ? '<button class="btn cor" id="ren">Renovar por mais 6 meses</button>' : '<a class="btn" href="/">Ir para o site</a>'}</main>`;
+  const r = document.getElementById('ren');
+  if (r) r.onclick = async () => (await import('/js/pix.js')).pagarPix({ codigo: chave, renovar: true, titulo: 'Renovar o jogo', onPago: () => location.reload() });
 }
 
 function hub() {
@@ -67,12 +69,18 @@ function hub() {
     <h1 style="margin-top:16px">Oi, <span>${esc(C.crianca)}</span>! 👋</h1>
     <div class="recado">${esc(RECADOS[0](p, C.crianca))}</div>
     <div class="cards">${C.jogos.filter((j) => JOGO[j]).map((j) => `<button class="card" data-j="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}</div><b>${JOGO[j].nome} ${demo ? '' : 'da ' + esc(C.crianca)}</b><small>Fase ${fase(j)}</small></button>`).join('')}</div>
+    ${!demo && trancados().length ? `<div class="mais"><div><h2>Mais ${trancados().length} jogos esperando por ${esc(C.crianca)} 🔒</h2><p>Libere todos os jogos, no mesmo link, por 6 meses.</p></div><button class="btn cor" id="libera">Liberar todos por R$ 9,90</button></div>
+    <div class="cards">${trancados().map((j) => `<div class="card tranca"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}</div><b>${JOGO[j].nome}</b><small>🔒 Liberar</small></div>`).join('')}</div>` : ''}
     ${demo ? '<p style="margin-top:24px"><a class="btn cor" href="/criar?jogo=' + esc(C.jogos[0]) + '">Criar com o nome do meu filho</a></p>' : ''}
   </main>`;
-  app.querySelectorAll('.card').forEach((b) => (b.onclick = () => jogar(b.dataset.j)));
+  app.querySelectorAll('.card[data-j]').forEach((b) => (b.onclick = () => jogar(b.dataset.j)));
+  const lb = () => import('/js/pix.js').then((m) => m.pagarPix({ codigo: C.codigo, pacote: 'todos', titulo: `Todos os jogos de ${C.crianca}`, onPago: () => location.reload() }));
+  document.getElementById('libera')?.addEventListener('click', lb);
+  app.querySelectorAll('.tranca').forEach((b) => (b.onclick = lb));
   const s = document.getElementById('id'); if (s) s.onchange = () => { location.search = `?idade=${s.value}`; };
 }
 
+function trancados() { return Object.keys(JOGO).filter((j) => !C.jogos.includes(j)); }
 function fase(j) { return Math.max(Number(C.progresso?.[j]) || 1, ler(`mj:${C.codigo}:${j}`, 1)); }
 function salvaFase(j, n) {
   guardar(`mj:${C.codigo}:${j}`, n);
