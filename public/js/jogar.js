@@ -1,0 +1,104 @@
+// Meu Jogo Favorito — tela da criança: abre pelo link /j/codigo (ou /testar/jogo para a demonstração)
+import './catalogo.js';
+const JOGO = {
+  garrafinhas: { nome: 'Garrafinhas', mod: '/mundo/js/minigames/garrafinhas/game.js' },
+};
+const app = document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const [, rota, chave] = location.pathname.split('/');
+const demo = rota === 'testar';
+let C = null; // configuração da criança
+
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const ler = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+
+function quem(f) { return `${f.quem ? f.quem + ' ' : ''}${f.nome}`.trim(); }
+function alguem(i) { const f = C.familia; return f.length ? f[i % f.length] : { quem: '', nome: 'Sua família' }; }
+const RECADOS = [
+  (p, c) => `${quem(p)} quer ver você passar dessa fase, ${c}!`,
+  (p, c) => `${quem(p)} disse: vai lá, ${c}, você consegue!`,
+  (p, c) => `${c}, ${quem(p)} está torcendo por você!`,
+  (p, c) => `Desafio de ${quem(p)}: termine com 3 estrelas!`,
+];
+const PARABENS = [
+  (p, c) => `${quem(p)} ficou muito orgulhoso de você, ${c}!`,
+  (p, c) => `Uhuul! ${quem(p)} bateu palmas pra você!`,
+  (p, c) => `Mandou bem, ${c}! ${quem(p)} adorou!`,
+];
+
+async function inicia() {
+  if (demo) {
+    const idade = Number(new URLSearchParams(location.search).get('idade')) || 6;
+    C = { codigo: 'demo', crianca: 'Bia', idade, familia: [{ quem: 'Mamãe', nome: 'Ana' }, { quem: 'Papai', nome: 'João' }], jogos: [chave].filter((j) => JOGO[j]), progresso: {} };
+    if (!C.jogos.length) C.jogos = ['garrafinhas'];
+  } else {
+    const r = await fetch(`/api/jogo?c=${encodeURIComponent(chave || '')}`);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return fim(d);
+    C = d;
+  }
+  document.title = `Jogos ${demo ? 'de teste' : 'da ' + C.crianca} — Meu Jogo Favorito`;
+  hub();
+}
+
+function fim(d) {
+  const venc = d.status === 'vencido';
+  app.innerHTML = `<main class="wrap fim"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>
+    <h1 style="font-size:34px">${venc ? `O jogo ${d.crianca ? 'de ' + esc(d.crianca) + ' ' : ''}venceu` : 'Ops!'}</h1>
+    <p>${esc(d.erro || 'Não consegui abrir este jogo.')}</p>
+    ${venc ? '<a class="btn cor" href="/criar">Renovar</a>' : '<a class="btn" href="/">Ir para o site</a>'}</main>`;
+}
+
+function hub() {
+  const p = alguem(Math.floor(Math.random() * 10));
+  app.innerHTML = `<main class="wrap hub">
+    <div class="hub-top"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>${demo ? `<span class="teste">Versão de teste · <label>idade <select id="id">${[...Array(13)].map((_, i) => `<option ${i + 2 === C.idade ? 'selected' : ''}>${i + 2}</option>`).join('')}</select></label></span>` : ''}</div>
+    <h1 style="margin-top:16px">Oi, <span>${esc(C.crianca)}</span>! 👋</h1>
+    <div class="recado">${esc(RECADOS[0](p, C.crianca))}</div>
+    <div class="cards">${C.jogos.filter((j) => JOGO[j]).map((j) => `<button class="card" data-j="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}</div><b>${JOGO[j].nome} ${demo ? '' : 'da ' + esc(C.crianca)}</b><small>Fase ${fase(j)}</small></button>`).join('')}</div>
+    ${demo ? '<p style="margin-top:24px"><a class="btn cor" href="/criar?jogo=' + esc(C.jogos[0]) + '">Criar com o nome do meu filho</a></p>' : ''}
+  </main>`;
+  app.querySelectorAll('.card').forEach((b) => (b.onclick = () => jogar(b.dataset.j)));
+  const s = document.getElementById('id'); if (s) s.onchange = () => { location.search = `?idade=${s.value}`; };
+}
+
+function fase(j) { return Math.max(Number(C.progresso?.[j]) || 1, ler(`mj:${C.codigo}:${j}`, 1)); }
+function salvaFase(j, n) {
+  guardar(`mj:${C.codigo}:${j}`, n);
+  if (!demo) fetch(`/api/jogo?c=${encodeURIComponent(C.codigo)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jogo: j, fase: n }) }).catch(() => {});
+}
+
+let atual = null;
+async function jogar(j, n = fase(j)) {
+  globalThis.MJ_IDADE = C.idade;
+  if (demo && n > 3) n = 3; // demonstração: só as 3 primeiras fases
+  const mod = await import(JOGO[j].mod);
+  app.innerHTML = `<div class="play">
+    <div class="play-top"><button class="btn sm" id="volta">← Jogos</button><h2>${JOGO[j].nome} · Fase ${n}</h2><div class="play-info" id="info"></div></div>
+    <div class="play-hint" id="hint"></div>
+    <div class="play-stage" id="stage"><div class="fala" id="fala">${esc(RECADOS[n % RECADOS.length](alguem(n), C.crianca))}</div></div>
+    <div class="play-tools" id="tools"></div></div>`;
+  const stage = document.getElementById('stage');
+  setTimeout(() => { const f = document.getElementById('fala'); if (f) f.style.opacity = '0'; }, 3500);
+  document.getElementById('volta').onclick = () => { atual?.destroy?.(); atual = null; hub(); };
+  const ui = {
+    stage, tools: document.getElementById('tools'),
+    info: (h) => { document.getElementById('info').innerHTML = h; },
+    hint: (t) => { document.getElementById('hint').textContent = t; },
+    win: ({ stars = 1 } = {}) => {
+      salvaFase(j, n + 1);
+      const fimDemo = demo && n >= 3;
+      const v = document.createElement('div'); v.className = 'venceu';
+      v.innerHTML = `<div><div class="est">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><h3>Fase ${n} completa!</h3>
+        <p><b>${esc(PARABENS[n % PARABENS.length](alguem(n + 1), C.crianca))}</b></p>
+        ${fimDemo ? `<p>Gostou? No jogo completo são 200 fases com o nome do seu filho.</p><a class="btn cor" href="/criar?jogo=${j}">Criar o jogo do meu filho</a>` : '<button class="btn sol" id="prox">Próxima fase →</button>'}
+        <button class="btn sm" id="sair">Voltar aos jogos</button></div>`;
+      stage.appendChild(v);
+      v.querySelector('#prox')?.addEventListener('click', () => { atual?.destroy?.(); jogar(j, n + 1); });
+      v.querySelector('#sair').onclick = () => { atual?.destroy?.(); atual = null; hub(); };
+    },
+  };
+  atual = mod.start(ui, n);
+}
+
+inicia().catch((e) => { console.error(e); fim({ erro: 'Não consegui abrir agora. Tente de novo.' }); });

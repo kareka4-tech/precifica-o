@@ -1,0 +1,8 @@
+{
+  "name": "meu-jogo-favorito",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@neondatabase/serverless": "0.10.4"
+  }
+}

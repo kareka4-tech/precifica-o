@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Criar o jogo — Meu Jogo Favorito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+</head><body>
+<header class="wrap nav"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a></header>
+<main class="wrap" style="max-width:760px;padding-bottom:60px">
+  <h1 style="font-size:clamp(32px,5vw,48px);margin:8px 0 6px">Crie o jogo do seu filho</h1>
+  <p class="sub">Os nomes aparecem dentro dos jogos. Use só o primeiro nome.</p>
+  <form class="form" id="f" novalidate>
+    <div class="dois">
+      <div class="campo"><label for="crianca">Nome da criança</label><input id="crianca" maxlength="24" autocomplete="off" placeholder="Ex.: Ariella"></div>
+      <div class="campo"><label for="idade">Idade</label>
+        <select id="idade"><option value="">Escolha</option></select>
+        <small>A dificuldade se ajusta à idade.</small></div>
+    </div>
+    <div class="campo">
+      <label>Quem da família aparece no jogo</label>
+      <div class="fam" id="fam"></div>
+      <button type="button" class="btn sm" id="mais" style="justify-self:start">+ Adicionar parente</button>
+    </div>
+    <div class="campo">
+      <label>Jogos</label>
+      <div class="esc" id="esc"></div>
+    </div>
+    <div class="dois">
+      <div class="campo"><label for="resp">Seu nome</label><input id="resp" maxlength="60" autocomplete="name"></div>
+      <div class="campo"><label for="whats">Seu WhatsApp (com DDD)</label><input id="whats" inputmode="tel" autocomplete="tel" placeholder="(33) 99999-9999"><small>Para mandar o link do jogo.</small></div>
+    </div>
+    <div class="total"><span id="tot">Escolha os jogos</span><button class="btn cor" type="submit" id="ir">Continuar para o pagamento</button></div>
+    <p class="erro" id="erro" role="alert" hidden></p>
+  </form>
+  <div class="form" id="pago" hidden style="margin-top:18px"></div>
+</main>
+<script>
+const QUEM = ['Mamãe', 'Papai', 'Vovó', 'Vovô', 'Titia', 'Titio', 'Dinda', 'Dindo', 'Irmã', 'Irmão', 'Primo', 'Prima', 'Amigo', 'Amiga'];
+const $ = (s) => document.querySelector(s);
+for (let i = 2; i <= 14; i++) $('#idade').insertAdjacentHTML('beforeend', `<option value="${i}">${i} anos</option>`);
+function linha(q = 'Mamãe', n = '') {
+  const d = document.createElement('div'); d.className = 'fam-l';
+  d.innerHTML = `<select aria-label="Quem é">${QUEM.map((x) => `<option ${x === q ? 'selected' : ''}>${x}</option>`).join('')}</select><input maxlength="24" placeholder="Nome" aria-label="Nome" value="${n}"><button type="button" class="x" aria-label="Tirar">×</button>`;
+  d.querySelector('.x').onclick = () => d.remove();
+  $('#fam').appendChild(d);
+}
+linha('Mamãe'); linha('Papai');
+$('#mais').onclick = () => { if ($('#fam').children.length < 10) linha('Vovó'); };
+let CAT = null;
+const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+function valor(n) { const p = [...CAT.preco.pacotes].reverse().find((x) => n >= x.jogos); return p ? p.preco + (n - p.jogos) * CAT.preco.avulso : n * CAT.preco.avulso; }
+function soma() {
+  const n = document.querySelectorAll('#esc input:checked').length;
+  document.querySelectorAll('#esc label').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
+  $('#tot').textContent = n ? `${n} jogo${n > 1 ? 's' : ''} · ${brl(valor(n))} · 1 ano` : 'Escolha os jogos';
+}
+(async () => {
+  CAT = await (await fetch('/api/catalogo')).json();
+  const pre = new URLSearchParams(location.search).get('jogo');
+  $('#esc').innerHTML = CAT.jogos.map((j) => `<label class="${j.pronto ? '' : 'off'}"><input type="checkbox" value="${j.id}" ${j.pronto ? '' : 'disabled'} ${j.pronto && (!pre || pre === j.id) ? 'checked' : ''}><span><b>${j.nome}</b><br><small>${j.pronto ? `a partir de ${j.idade.replace('+', '')} anos · <a href="/testar/${j.id}" target="_blank">testar</a>` : 'em breve'}</small></span></label>`).join('');
+  $('#esc').onchange = soma; soma();
+})();
+$('#f').onsubmit = async (e) => {
+  e.preventDefault(); $('#erro').hidden = true; $('#ir').disabled = true;
+  const body = {
+    crianca: $('#crianca').value, idade: $('#idade').value, responsavel: $('#resp').value, whats: $('#whats').value,
+    familia: [...document.querySelectorAll('.fam-l')].map((l) => ({ quem: l.querySelector('select').value, nome: l.querySelector('input').value })),
+    jogos: [...document.querySelectorAll('#esc input:checked')].map((i) => i.value),
+  };
+  try {
+    const r = await fetch('/api/pedido', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro || 'Não consegui criar agora.');
+    $('#f').hidden = true;
+    const link = `${location.origin}/j/${d.codigo}`;
+    $('#pago').hidden = false;
+    $('#pago').innerHTML = `<h2 style="font-size:30px">Quase pronto! 🎉</h2>
+      <p>O jogo de <b>${body.crianca}</b> está criado. Total: <b>${brl(d.valor)}</b>.</p>
+      <div class="aviso">O pagamento por Pix aparece aqui assim que estiver ativo. Por enquanto, fale com a gente no WhatsApp para pagar e liberar.</div>
+      <p>Guarde o link do jogo. Ele abre assim que o pagamento for confirmado:</p>
+      <p style="word-break:break-all"><b>${link}</b></p>
+      <button class="btn sm" type="button" id="cp">Copiar link</button>`;
+    $('#cp').onclick = () => navigator.clipboard?.writeText(link).then(() => ($('#cp').textContent = 'Copiado!'), () => {});
+  } catch (x) { $('#erro').textContent = x.message; $('#erro').hidden = false; }
+  finally { $('#ir').disabled = false; }
+};
+</script>
+</body></html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meu Jogo Favorito — jogos com o nome do seu filho</title>
+<meta name="description" content="Monte jogos com o nome do seu filho, da mamãe e do papai. Escolha os jogos, a idade, e receba um link só dele para brincar no celular, tablet ou computador.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+</head><body>
+<header class="wrap nav">
+  <a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>
+  <a class="btn sm sol" href="/criar">Criar o jogo</a>
+</header>
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1>O jogo com o <b>nome do seu filho</b>.</h1>
+      <p>Escolha os jogos, a idade e quem da família aparece. Ele recebe um link só dele para brincar no celular, no tablet ou no computador.</p>
+      <div class="cta">
+        <a class="btn cor" href="/criar">Criar o jogo do meu filho</a>
+        <a class="btn" href="#jogos">Ver e testar os jogos</a>
+      </div>
+    </div>
+    <div class="tela" aria-hidden="true">
+      <div class="oi">Oi, <span>Ariella</span>! 👋</div>
+      <div class="msg">A mamãe Juliana te desafiou: separe as cores!</div>
+      <div class="tubos">
+        <div><span style="background:#ff6b4a"></span><span style="background:#3d8bfd"></span><span style="background:#ffb703"></span><span style="background:#ff6b4a"></span></div>
+        <div><span style="background:#3d8bfd"></span><span style="background:#1fb5a6"></span><span style="background:#3d8bfd"></span></div>
+        <div><span style="background:#ffb703"></span><span style="background:#ffb703"></span></div>
+        <div><span style="background:#1fb5a6"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="como">
+    <h2>Como funciona</h2>
+    <p class="sub">Leva uns 2 minutos.</p>
+    <div class="passos">
+      <article class="passo"><b>1</b><h3>Conte quem ele é</h3><p>Nome, idade e o nome da mamãe, do papai, dos avós ou de quem você quiser.</p></article>
+      <article class="passo"><b>2</b><h3>Escolha os jogos</h3><p>Teste antes de escolher. A dificuldade já se ajusta à idade da criança.</p></article>
+      <article class="passo"><b>3</b><h3>Receba o link</h3><p>Pagou, o link aparece na hora e vale por 1 ano. Dá para pôr na tela inicial como um app.</p></article>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="jogos">
+    <h2>Os jogos</h2>
+    <p class="sub">Toque em "Testar" para jogar uma rodada de exemplo.</p>
+    <div class="jogos" id="lista"></div>
+  </section>
+
+  <section class="wrap sec" id="precos">
+    <h2>Preços</h2>
+    <p class="sub">Cada jogo vale por 1 ano. Depois de comprar, dá para adicionar mais jogos no mesmo link.</p>
+    <div class="precos" id="precos-l"></div>
+  </section>
+</main>
+<footer class="wrap foot">
+  Meu Jogo Favorito · Pedimos só o primeiro nome da criança e da família, sem fotos e sem dados de escola. Os jogos não têm anúncios nem chat.
+</footer>
+<script src="/js/catalogo.js"></script>
+<script>
+(async () => {
+  const d = await (await fetch('/api/catalogo')).json();
+  document.getElementById('lista').innerHTML = d.jogos.map((j) => `
+    <article class="jogo">
+      <div class="cap" style="background:${CAPA[j.id]?.c || '#eee'}">${CAPA[j.id]?.e || '🎲'}</div>
+      <span class="ida">A partir de ${j.idade.replace('+', '')} anos</span>
+      <h3>${j.nome}</h3><p>${j.desc}</p>
+      ${j.pronto ? `<a class="btn sm" href="/testar/${j.id}">Testar</a>` : '<span class="breve">Em breve</span>'}
+    </article>`).join('');
+  const f = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const p = d.preco;
+  document.getElementById('precos-l').innerHTML = `
+    <div class="preco"><small>1 jogo</small><b>${f(p.avulso)}</b><small>por jogo</small></div>
+    ${p.pacotes.map((x, i) => `<div class="preco ${i === 0 ? 'dest' : ''}"><small>Pacote com ${x.jogos} jogos</small><b>${f(x.preco)}</b><small>${f(x.preco / x.jogos)} por jogo</small></div>`).join('')}`;
+})();
+</script>
+</body></html>
