@@ -61,12 +61,12 @@ function valor(n) { const P = CAT.preco.pacotes, p = P.find((x) => x.id === PAC)
 function soma() {
   const n = document.querySelectorAll('#esc input:checked').length;
   document.querySelectorAll('#esc label').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
-  $('#tot').textContent = n ? `${n} jogo${n > 1 ? 's' : ''} · ${brl(valor(n))} · 1 ano` : 'Escolha os jogos';
+  $('#tot').textContent = n ? `${n} jogo${n > 1 ? 's' : ''} · ${brl(valor(n))} · 6 meses` : 'Escolha os jogos';
 }
 (async () => {
   CAT = await (await fetch('/api/catalogo')).json();
   const pre = new URLSearchParams(location.search).get('jogo');
-  $('#esc').innerHTML = CAT.jogos.map((j) => `<label class="${j.pronto ? '' : 'off'}"><input type="checkbox" value="${j.id}" ${j.pronto ? '' : 'disabled'} ${j.pronto && (!pre || pre === j.id) ? 'checked' : ''}><span><b>${j.nome}</b><br><small>${j.pronto ? `a partir de ${j.idade.replace('+', '')} anos · <a href="/testar/${j.id}" target="_blank">testar</a>` : 'em breve'}</small></span></label>`).join('');
+  $('#esc').innerHTML = CAT.jogos.map((j) => `<label class="${j.pronto ? '' : 'off'}"><input type="checkbox" value="${j.id}" ${j.pronto ? '' : 'disabled'} ${j.pronto && (PAC === 'todos' || !pre || pre === j.id) ? 'checked' : ''}><span><b>${j.nome}</b><br><small>${j.pronto ? `a partir de ${j.idade.replace('+', '')} anos · <a href="/testar/${j.id}" target="_blank">testar</a>` : 'em breve'}</small></span></label>`).join('');
   $('#esc').onchange = soma; soma();
 })();
 $('#f').onsubmit = async (e) => {

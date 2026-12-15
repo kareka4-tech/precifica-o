@@ -29,8 +29,8 @@
 .play-side { padding: 0 14px 4px; color: var(--mut); font-weight: 700; font-size: 15px; display: flex; gap: 12px; flex-wrap: wrap; }
 .play-side:empty { display: none; }
 .play { background: var(--bg); }
-.card { background: var(--card); border: 2px solid var(--line); box-shadow: 0 5px 0 #05061280; }
+.card { background: var(--card); border: 2px solid var(--line); box-shadow: 0 6px 0 #1d235014; }
 .recado { background: var(--card); border: 2px solid var(--line); }
 .hub h1 span { color: var(--sun); }
-.venceu > div { background: var(--card); border: 2px solid var(--line); box-shadow: 0 8px 0 #05061280; }
+.venceu > div { background: var(--card); border: 2px solid var(--line); box-shadow: 0 8px 0 #1d235014; }
 .fala { background: var(--card); border: 2px solid var(--line); }

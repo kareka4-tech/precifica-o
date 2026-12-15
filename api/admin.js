@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     await prepara();
     const b = req.method === "POST" ? await corpo(req) : {};
     const c = limpa(b.codigo, 40);
-    if (b.a === "liberar" && c) await sql`update mj_pedidos set status = 'pago', pago_em = coalesce(pago_em, now()), valido_ate = coalesce(valido_ate, now() + interval '1 year') where codigo = ${c}`;
+    if (b.a === "liberar" && c) await sql`update mj_pedidos set status = 'pago', pago_em = coalesce(pago_em, now()), valido_ate = coalesce(valido_ate, now() + interval '6 months') where codigo = ${c}`;
     else if (b.a === "dias" && c) { const d = Math.max(1, Math.min(730, Number(b.dias) || 30)); await sql`update mj_pedidos set status = 'pago', valido_ate = greatest(coalesce(valido_ate, now()), now()) + make_interval(days => ${d}) where codigo = ${c}`; }
     else if (b.a === "bloquear" && c) await sql`update mj_pedidos set status = 'bloqueado' where codigo = ${c}`;
     else if (b.a === "desbloquear" && c) await sql`update mj_pedidos set status = 'pago' where codigo = ${c}`;

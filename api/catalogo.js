@@ -21,11 +21,12 @@ export const JOGOS = [
   { id: "frutas2048", nome: "2048 de Frutas", idade: "8+", aprende: "Matemática", desc: "Junte frutas iguais até a fruta dourada.", pronto: false },
   { id: "plataforma", nome: "Aventura de Plataforma", idade: "6+", aprende: "Coordenação", desc: "Corra, pule e salve a família.", pronto: false },
 ];
-// Preços provisórios: o dono vai definir. pacotes com jogos: 0 = todos os jogos.
-export const PRECO = { avulso: 9.9, pacotes: [
-  { id: "p5", nome: "Pacote 5 jogos", jogos: 5, preco: 29.9 },
-  { id: "p10", nome: "Pacote 10 jogos", jogos: 10, preco: 39.9, dest: true },
-  { id: "todos", nome: "Todos os jogos", jogos: 0, preco: 49.9 },
+// Preços (dono, 15/12/2026): todos os jogos R$ 9,90; pacotes menores mais baratos. Validade: 6 meses.
+export const MESES = 6;
+export const PRECO = { avulso: 1.99, pacotes: [
+  { id: "p5", nome: "Pacote 5 jogos", jogos: 5, preco: 4.9 },
+  { id: "p10", nome: "Pacote 10 jogos", jogos: 10, preco: 6.9 },
+  { id: "todos", nome: "Todos os jogos", jogos: 0, preco: 9.9, dest: true },
 ] };
 export function valorDe(n, pacote) {
   const p = PRECO.pacotes.find((x) => x.id === pacote);
@@ -36,5 +37,5 @@ export function valorDe(n, pacote) {
 export default function handler(req, res) {
   res.setHeader("content-type", "application/json; charset=utf-8");
   res.setHeader("cache-control", "public, max-age=300");
-  res.end(JSON.stringify({ jogos: JOGOS, preco: PRECO }));
+  res.end(JSON.stringify({ jogos: JOGOS, preco: PRECO, meses: MESES }));
 }
