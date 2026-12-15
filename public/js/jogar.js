@@ -49,6 +49,11 @@ async function inicia() {
     C = d;
   }
   document.title = `Jogos ${demo ? 'de teste' : 'da ' + C.crianca} — Meu Jogo Favorito`;
+  if (!demo) try { // "Adicionar à tela inicial" abre direto o jogo desta criança
+    const o = location.origin, m = { name: `Jogos da ${C.crianca}`, short_name: C.crianca, start_url: o + location.pathname, display: 'standalone', background_color: '#eef8ff', theme_color: '#2ea8ff',
+      icons: [{ src: o + '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: o + '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }] };
+    document.querySelector('link[rel=manifest]').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m));
+  } catch {}
   hub();
 }
 
