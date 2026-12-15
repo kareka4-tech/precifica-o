@@ -80,3 +80,15 @@
   .play-tools:not(:empty):not(:has(> :nth-child(4))) { position: absolute; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); justify-content: space-between; pointer-events: none; z-index: 5; padding: 0; }
   .play-tools:not(:has(> :nth-child(4))) > * { pointer-events: auto; opacity: .92; }
 }
+
+.fases .grande { font-size: 22px; padding: 18px 28px; margin: 14px 0 6px; }
+.fases .sub { color: var(--mut); font-weight: 700; }
+.mapa { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 12px; margin-top: 10px; }
+.fz { aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; display: grid; place-content: center; gap: 0; box-shadow: 0 5px 0 var(--ink); }
+.fz b { font: 400 28px var(--display); line-height: 1; } .fz small { font-size: 12px; min-height: 14px; }
+.fz.agora { background: var(--sun); animation: pisca 1.2s infinite; }
+.fz[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; border-style: dashed; }
+.fz:active:not([disabled]) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+#pausa > div .btn, .venceu > div > .btn { width: 100%; }
+span.logo { cursor: default; }
+@media (prefers-reduced-motion: reduce) { .fz.agora { animation: none; } }

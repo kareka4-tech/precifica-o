@@ -92,7 +92,7 @@ function fim(d) {
 function hub() {
   const p = alguem(Math.floor(Math.random() * 10));
   app.innerHTML = `<main class="wrap hub">
-    <div class="hub-top"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>${!demo ? `<a class="btn sm" href="/meus?c=${encodeURIComponent(C.codigo)}">✏️ Editar</a>` : ''}${demo ? `<span class="teste">Versão de teste · <label>idade <select id="id">${[...Array(13)].map((_, i) => `<option ${i + 2 === C.idade ? 'selected' : ''}>${i + 2}</option>`).join('')}</select></label></span>` : ''}</div>
+    <div class="hub-top">${demo ? '<a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>' : '<span class="logo"><i>🎮</i>Meu Jogo Favorito</span>'}${!demo ? '<button class="btn sm" id="pais">👪 Área dos pais</button>' : ''}${demo ? `<span class="teste">Versão de teste · <label>idade <select id="id">${[...Array(13)].map((_, i) => `<option ${i + 2 === C.idade ? 'selected' : ''}>${i + 2}</option>`).join('')}</select></label></span>` : ''}</div>
     <h1 style="margin-top:16px">Oi, <span>${esc(C.crianca)}</span>! 👋</h1>
     <div class="recado">${esc(RECADOS[0](p, C.crianca))}</div>
     ${!demo && /^p\d/.test(C.pacote || '') ? `<div class="troca"><span>${C.trocaEm && new Date(C.trocaEm) > new Date() ? `🔄 Próxima troca de jogos liberada em ${new Date(C.trocaEm).toLocaleDateString('pt-BR')}` : '🔄 Você pode trocar seus jogos 1 vez por mês.'}</span>${C.trocaEm && new Date(C.trocaEm) > new Date() ? '' : '<button class="btn sm" id="trocar">Trocar jogos</button>'}</div>` : ''}
@@ -105,7 +105,8 @@ function hub() {
     <div class="cards">${trancados().map((j) => `<button class="card tranca" data-t="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}<img src="/capas/${j}.webp" alt="" loading="lazy" onerror="this.remove()"></div><b>${JOGO[j].nome}</b><small>🔒 Toque para liberar</small><a class="tst" href="/testar/${j}?de=${encodeURIComponent(C.codigo)}&idade=${C.idade}&sexo=${C.sexo || 'menina'}">▶ Testar</a></button>`).join('')}</div>` : ''}
     ${demo ? '<p style="margin-top:24px"><a class="btn cor" href="/criar?jogo=' + esc(C.jogos[0]) + '">Criar com o nome do meu filho</a></p>' : ''}
   </main>`;
-  app.querySelectorAll('.card[data-j]').forEach((b) => (b.onclick = () => (troca ? marcaTroca(b, 'sai') : jogar(b.dataset.j))));
+  app.querySelectorAll('.card[data-j]').forEach((b) => (b.onclick = () => (troca ? marcaTroca(b, 'sai') : fases(b.dataset.j))));
+  document.getElementById('pais')?.addEventListener('click', pais);
   app.querySelectorAll('.tst').forEach((a) => a.addEventListener('click', (e) => e.stopPropagation()));
   document.getElementById('trocar')?.addEventListener('click', iniciaTroca);
   if (!demo && trancados().length) ofertas();
@@ -175,6 +176,30 @@ async function confirmaTroca() {
   } catch (e) { document.getElementById('esc-t').textContent = e.message; pg.disabled = false; pg.textContent = 'Confirmar troca'; }
 }
 
+// área dos pais: uma continha simples para a criança não sair do jogo sem querer
+function pais() {
+  const a = 3 + Math.floor(Math.random() * 6), b = 4 + Math.floor(Math.random() * 5);
+  const v = document.createElement('div'); v.className = 'venceu';
+  v.innerHTML = `<div><h3>👪 Área dos pais</h3><p>Para entrar, responda: <b>quanto é ${a} + ${b}?</b></p>
+    <input id="pa-r" inputmode="numeric" maxlength="3" aria-label="Resposta" style="font-size:24px;text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px">
+    <button class="btn sol" id="pa-ok">Entrar</button><button class="btn sm" id="pa-x">Voltar</button><p id="pa-e" hidden style="color:var(--coral);font-weight:800">Resposta errada.</p></div>`;
+  document.body.appendChild(v);
+  const ok = () => {
+    if (Number(v.querySelector('#pa-r').value) !== a + b) { v.querySelector('#pa-e').hidden = false; return; }
+    v.querySelector('div').innerHTML = `<h3>👪 Área dos pais</h3>
+      <a class="btn" href="/meus?c=${encodeURIComponent(C.codigo)}">✏️ Editar nome, idade e família</a>
+      ${trancados().length ? '<button class="btn cor" id="pa-p">🛒 Liberar mais jogos</button>' : ''}
+      <a class="btn" href="/meus">🔑 Minha conta e meus links</a>
+      <a class="btn sm" href="/">🌐 Ir para o site</a>
+      <button class="btn sm" id="pa-x2">← Voltar para os jogos</button>`;
+    v.querySelector('#pa-x2').onclick = () => v.remove();
+    v.querySelector('#pa-p')?.addEventListener('click', () => { v.remove(); document.getElementById('ofertas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  };
+  v.querySelector('#pa-ok').onclick = ok; v.querySelector('#pa-r').onkeydown = (e) => e.key === 'Enter' && ok();
+  v.querySelector('#pa-x').onclick = () => v.remove();
+  v.querySelector('#pa-r').focus();
+}
+
 function trancados() { return Object.keys(JOGO).filter((j) => !C.jogos.includes(j)); }
 function fase(j) { return Math.max(Number(C.progresso?.[j]) || 1, ler(`mj:${C.codigo}:${j}`, 1)); }
 function salvaFase(j, n) {
@@ -182,7 +207,53 @@ function salvaFase(j, n) {
   if (!demo) fetch(`/api/jogo?c=${encodeURIComponent(C.codigo)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jogo: j, fase: n }) }).catch(() => {});
 }
 
-let atual = null;
+let atual = null, fimFase = false;
+// ⏸ pausa geral: congela o relógio, as animações, os timers e o som de qualquer jogo
+const T = { p: false, off: 0, ini: 0, iniD: 0, raf: new Map(), to: [] };
+{
+  const pn = performance.now.bind(performance), dn = Date.now, r0 = window.requestAnimationFrame.bind(window), c0 = window.cancelAnimationFrame.bind(window), st0 = window.setTimeout.bind(window), si0 = window.setInterval.bind(window);
+  performance.now = () => (T.p ? T.ini : pn()) - T.off;
+  Date.now = () => (T.p ? T.iniD : dn()) - T.off;
+  window.requestAnimationFrame = (cb) => { const id = r0((t) => { if (T.p) T.raf.set(id, cb); else cb(t - T.off); }); return id; };
+  window.cancelAnimationFrame = (id) => { T.raf.delete(id); c0(id); };
+  window.setTimeout = (fn, ms, ...a) => st0(() => { if (T.p) T.to.push(() => (typeof fn === 'function' ? fn(...a) : null)); else if (typeof fn === 'function') fn(...a); }, ms);
+  window.setInterval = (fn, ms, ...a) => si0(() => { if (!T.p && typeof fn === 'function') fn(...a); }, ms);
+  const AC = window.AudioContext || window.webkitAudioContext; T.ac = new Set();
+  if (AC) { const W = function (...a) { const c = new AC(...a); T.ac.add(c); return c; }; W.prototype = AC.prototype; window.AudioContext = W; window.webkitAudioContext = W; }
+  T.pausa = () => { if (T.p) return; T.p = true; T.ini = pn(); T.iniD = dn(); T.ac.forEach((c) => c.state === 'running' && c.suspend().catch(() => {})); try { speechSynthesis.pause(); } catch {} document.querySelectorAll('audio').forEach((a) => { if (!a.paused) { a.pause(); a.dataset.mjp = 1; } }); };
+  T.volta = () => { if (!T.p) return; T.off += pn() - T.ini; T.p = false; T.ac.forEach((c) => c.state === 'suspended' && c.resume().catch(() => {})); try { speechSynthesis.resume(); } catch {} document.querySelectorAll('audio[data-mjp]').forEach((a) => { delete a.dataset.mjp; a.play().catch(() => {}); }); const fr = [...T.raf.values()]; T.raf.clear(); fr.forEach((cb) => r0((t) => cb(t - T.off))); const tl = T.to.splice(0); tl.forEach((f) => f()); };
+  T.limpa = () => { T.raf.clear(); T.to.length = 0; if (T.p) T.volta(); };
+}
+function pausa(j, n) {
+  if (!atual || fimFase || document.getElementById('pausa')) return;
+  T.pausa();
+  const v = document.createElement('div'); v.className = 'venceu'; v.id = 'pausa';
+  v.innerHTML = `<div><h3>⏸ Pausado</h3><button class="btn sol" id="pz-c">▶ Continuar</button><button class="btn" id="pz-r">🔄 Recomeçar a fase</button><button class="btn" id="pz-f">🗺️ Escolher fase</button><button class="btn sm" id="pz-s">🏠 Sair para os jogos</button></div>`;
+  document.querySelector('.play').appendChild(v);
+  const sai = (f) => () => { v.remove(); T.limpa(); f(); };
+  v.querySelector('#pz-c').onclick = () => { v.remove(); T.volta(); };
+  v.querySelector('#pz-r').onclick = sai(() => { atual?.destroy?.(); jogar(j, n); });
+  v.querySelector('#pz-f').onclick = sai(() => { sairCheia(); atual?.destroy?.(); atual = null; fases(j); });
+  v.querySelector('#pz-s').onclick = sai(() => { sairCheia(); atual?.destroy?.(); atual = null; hub(); });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && atual && !fimFase && document.querySelector('.play')) pausa(atual._j, atual._n); });
+
+// 🗺️ mapa de fases: continuar de onde parou ou voltar numa fase que gostou
+function estrelas(j) { return ler(`mj:${C.codigo}:${j}:est`, {}); }
+function fases(j) {
+  const at = fase(j), max = demo ? 3 : Math.max(at + 4, 12), est = estrelas(j);
+  app.innerHTML = `<main class="wrap hub fases">
+    <div class="hub-top"><button class="btn sm" id="fz-v">← Jogos</button></div>
+    <h1 style="margin-top:12px">${JOGO[j].nome}</h1>
+    <button class="btn cor grande" id="fz-j">▶ Jogar a fase ${Math.min(at, max)}</button>
+    <p class="sub">Ou escolha uma fase que você já passou:</p>
+    <div class="mapa">${[...Array(max)].map((_, i) => { const k = i + 1, livre = k <= at; return `<button class="fz ${k === at ? 'agora' : ''}" data-n="${k}" ${livre ? '' : 'disabled'} aria-label="Fase ${k}"><b>${livre ? k : '🔒'}</b><small>${est[k] ? '⭐'.repeat(est[k]) : livre && k < at ? '✔' : ''}</small></button>`; }).join('')}</div>
+  </main>`;
+  document.getElementById('fz-v').onclick = hub;
+  document.getElementById('fz-j').onclick = () => jogar(j, Math.min(at, max));
+  app.querySelectorAll('.fz:not([disabled])').forEach((b) => (b.onclick = () => jogar(j, Number(b.dataset.n))));
+  scrollTo(0, 0);
+}
 function sairCheia() { const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen)?.call(d)?.catch?.(() => {}); }
 async function jogar(j, n = fase(j)) {
   globalThis.MJ_IDADE = C.idade;
@@ -190,29 +261,32 @@ async function jogar(j, n = fase(j)) {
   if (demo && n > 3) n = 3; // demonstração: só as 3 primeiras fases
   const mod = await import(JOGO[j].mod);
   app.innerHTML = `<div class="play">
-    <div class="play-top"><button class="btn sm" id="volta">← Jogos</button><h2>${JOGO[j].nome} · Fase ${n}</h2><div class="play-info" id="info"></div>${document.fullscreenEnabled || document.webkitFullscreenEnabled ? '<button class="btn sm" id="cheia" aria-label="Tela cheia">⛶ Tela cheia</button>' : ''}</div>
+    <div class="play-top"><button class="btn sm" id="volta" aria-label="Pausar">⏸ Pausar</button><h2>${JOGO[j].nome} · Fase ${n}</h2><div class="play-info" id="info"></div>${document.fullscreenEnabled || document.webkitFullscreenEnabled ? '<button class="btn sm" id="cheia" aria-label="Tela cheia">⛶ Tela cheia</button>' : ''}</div>
     <div class="play-hint" id="hint"></div><div class="play-side" id="side"></div>
     <div class="play-stage" id="stage"><div class="fala" id="fala">${esc(RECADOS[n % RECADOS.length](alguem(n), C.crianca))}</div></div>
     <div class="play-tools" id="tools"></div></div>`;
   const stage = document.getElementById('stage');
   setTimeout(() => { const f = document.getElementById('fala'); if (f) f.style.opacity = '0'; }, 3500);
-  document.getElementById('volta').onclick = () => { sairCheia(); atual?.destroy?.(); atual = null; hub(); };
+  fimFase = false; T.limpa();
+  document.getElementById('volta').onclick = () => pausa(j, n);
   const ch = document.getElementById('cheia');
   if (ch) ch.onclick = () => { const d = document, el = d.documentElement; if (d.fullscreenElement || d.webkitFullscreenElement) sairCheia(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {}); };
   const ui = {
     stage, tools: document.getElementById('tools'), side: document.getElementById('side'),
     lose: (msg) => {
+      fimFase = true;
       const v = document.createElement('div'); v.className = 'venceu';
       v.innerHTML = `<div><h3>Quase!</h3><p><b>${esc(typeof msg === 'string' ? msg : 'Não foi dessa vez.')}</b></p><p>${esc(quem(alguem(n + 2)))} disse: tenta de novo, ${esc(C.crianca)}!</p>
         <button class="btn sol" id="de">Tentar de novo</button><button class="btn sm" id="sair">Voltar aos jogos</button></div>`;
       stage.appendChild(v);
       v.querySelector('#de').onclick = () => { atual?.destroy?.(); jogar(j, n); };
-      v.querySelector('#sair').onclick = () => { atual?.destroy?.(); atual = null; hub(); };
+      v.querySelector('#sair').onclick = () => { sairCheia(); atual?.destroy?.(); atual = null; hub(); };
     },
     info: (h) => { document.getElementById('info').innerHTML = h; },
     hint: (t) => { document.getElementById('hint').textContent = t; },
     win: ({ stars = 1 } = {}) => {
-      salvaFase(j, n + 1);
+      fimFase = true; salvaFase(j, n + 1);
+      { const e = estrelas(j); if ((e[n] || 0) < stars) { e[n] = stars; guardar(`mj:${C.codigo}:${j}:est`, e); } }
       const fimDemo = demo && n >= 3;
       const v = document.createElement('div'); v.className = 'venceu';
       v.innerHTML = `<div><div class="est">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><h3>Fase ${n} completa!</h3>
@@ -221,10 +295,11 @@ async function jogar(j, n = fase(j)) {
         <button class="btn sm" id="sair">Voltar aos jogos</button></div>`;
       stage.appendChild(v);
       v.querySelector('#prox')?.addEventListener('click', () => { atual?.destroy?.(); jogar(j, n + 1); });
-      v.querySelector('#sair').onclick = () => { atual?.destroy?.(); atual = null; hub(); };
+      v.querySelector('#sair').onclick = () => { sairCheia(); atual?.destroy?.(); atual = null; hub(); };
     },
   };
-  atual = mod.start(ui, JOGO[j].idadePropria ? n : n + pula(C.idade));
+  atual = mod.start(ui, JOGO[j].idadePropria ? n : n + pula(C.idade)) || {};
+  atual._j = j; atual._n = n;
 }
 
 inicia().catch((e) => { console.error(e); fim({ erro: 'Não consegui abrir agora. Tente de novo.' }); });
