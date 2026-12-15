@@ -17,6 +17,9 @@
         <select id="idade"><option value="">Escolha</option></select>
         <small>A dificuldade se ajusta à idade.</small></div>
     </div>
+    <div class="campo"><label>É menino ou menina?</label>
+      <div class="cta" role="radiogroup"><label class="btn sm"><input type="radio" name="sexo" value="menina" style="width:auto"> 👧 Menina</label><label class="btn sm"><input type="radio" name="sexo" value="menino" style="width:auto"> 👦 Menino</label></div>
+      <small>Usamos nos jogos de vestir e nos personagens.</small></div>
     <div class="campo">
       <label>Quem da família aparece no jogo</label>
       <div class="fam" id="fam"></div>
@@ -69,7 +72,7 @@ function soma() {
 $('#f').onsubmit = async (e) => {
   e.preventDefault(); $('#erro').hidden = true; $('#ir').disabled = true;
   const body = {
-    crianca: $('#crianca').value, idade: $('#idade').value, responsavel: $('#resp').value, whats: $('#whats').value,
+    crianca: $('#crianca').value, sexo: document.querySelector('input[name=sexo]:checked')?.value || '', idade: $('#idade').value, responsavel: $('#resp').value, whats: $('#whats').value,
     familia: [...document.querySelectorAll('.fam-l')].map((l) => ({ quem: l.querySelector('select').value, nome: l.querySelector('input').value })),
     jogos: [...document.querySelectorAll('#esc input:checked')].map((i) => i.value), email: $('#email').value, senha: $('#senha').value, pacote: PAC,
   };

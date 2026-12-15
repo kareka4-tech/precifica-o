@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     }
     if (req.method !== "POST") return json(res, 405, { erro: "Método não aceito." });
     const b = await corpo(req);
-    const crianca = limpa(b.crianca, 24), idade = Math.max(2, Math.min(14, Number(b.idade) || 0));
+    const sexo = b.sexo === 'menino' ? 'menino' : b.sexo === 'menina' ? 'menina' : '', crianca = limpa(b.crianca, 24), idade = Math.max(2, Math.min(14, Number(b.idade) || 0));
     const ok = new Set(JOGOS.filter((j) => j.pronto).map((j) => j.id));
     const jogos = [...new Set((Array.isArray(b.jogos) ? b.jogos : []).map(String))].filter((j) => ok.has(j)).slice(0, 20);
     const familia = (Array.isArray(b.familia) ? b.familia : []).map((f) => ({ quem: limpa(f?.quem, 20), nome: limpa(f?.nome, 24) })).filter((f) => f.nome).slice(0, 10);
@@ -25,6 +25,7 @@ export default async function handler(req, res) {
     const falta = [];
     if (!crianca) falta.push("o nome da criança");
     if (!Number(b.idade)) falta.push("a idade");
+    if (!sexo) falta.push("se é menino ou menina");
     if (!jogos.length) falta.push("pelo menos um jogo");
     if (!responsavel) falta.push("o seu nome");
     if (whats.length < 10) falta.push("o WhatsApp com DDD");
@@ -41,7 +42,7 @@ export default async function handler(req, res) {
     let codigo = "";
     for (let i = 0; i < 5 && !codigo; i++) {
       const c = `${slug(crianca)}-${cod()}`;
-      const r = await sql`insert into mj_pedidos (codigo, crianca, idade, familia, jogos, responsavel, whats, valor, conta_id, pacote) values (${c}, ${crianca}, ${idade}, ${JSON.stringify(familia)}::jsonb, ${JSON.stringify(jogos)}::jsonb, ${responsavel}, ${whats}, ${valor}, ${conta.id}, ${pacote || null}) on conflict do nothing returning codigo`;
+      const r = await sql`insert into mj_pedidos (codigo, crianca, idade, sexo, familia, jogos, responsavel, whats, valor, conta_id, pacote) values (${c}, ${crianca}, ${idade}, ${sexo}, ${JSON.stringify(familia)}::jsonb, ${JSON.stringify(jogos)}::jsonb, ${responsavel}, ${whats}, ${valor}, ${conta.id}, ${pacote || null}) on conflict do nothing returning codigo`;
       if (r.length) codigo = c;
     }
     if (!codigo) return json(res, 500, { erro: "Não consegui criar agora. Tente de novo." });
