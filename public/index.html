@@ -15,11 +15,12 @@
 <main>
   <section class="wrap hero">
     <div>
+      <span class="selo">🎁 Comece grátis · pronto em 2 minutos</span>
       <h1>O celular pode <b>ensinar</b> em vez de só <em>distrair</em>.</h1>
-      <p>Jogos educativos de verdade, com o <b>nome do seu filho</b>, da mamãe e do papai. Ele aprende cores, letras, números e memória brincando, num link só dele.</p>
+      <p>Jogos educativos com o <b>nome do seu filho</b> e da família. Ele aprende <b>cores, letras, números e até inglês</b> brincando, e vai pedir para jogar de novo.</p>
       <div class="cta">
         <a class="btn cor" href="/criar">Criar um jogo grátis</a>
-        <a class="btn" href="#jogos">Testar grátis agora</a>
+        <a class="btn" href="#jogos">Ver os 21 jogos</a>
       </div>
       <div class="chips"><span class="chip">🚫 Sem anúncios</span><span class="chip">🔒 Sem chat com estranhos</span><span class="chip">📱 Celular, tablet ou PC</span><span class="chip">🗓️ 6 meses de acesso</span></div>
     </div>
@@ -72,8 +73,8 @@
   </section>
 
   <section class="wrap sec" id="jogos">
-    <h2>Os jogos</h2>
-    <p class="sub">Toque em "Testar" e jogue agora, sem cadastro. Dá para escolher a idade no teste.</p>
+    <h2>21 jogos que ensinam de verdade</h2>
+    <p class="sub">Toque em qualquer jogo e jogue agora, sem cadastro.</p>
     <div class="jogos" id="lista"></div>
   </section>
 
@@ -120,6 +121,8 @@
     </div>
   </section>
 </main>
+<a class="fixo" href="/criar">🎮 Criar o jogo grátis do meu filho</a>
+<script>(() => { const f = document.querySelector(".fixo"); const v = () => f.classList.toggle("ver", scrollY > 650); addEventListener("scroll", v, { passive: true }); v(); })();</script>
 <footer class="wrap foot">Meu Jogo Favorito · meujogofavorito.com · Jogos educativos personalizados</footer>
 <script src="/js/catalogo.js"></script>
 <script>
@@ -127,10 +130,11 @@
   const d = await (await fetch('/api/catalogo')).json();
   document.getElementById('lista').innerHTML = d.jogos.map((j) => `
     <article class="jogo">
-      <div class="cap" style="background:${CAPA[j.id]?.c || '#222'}">${CAPA[j.id]?.e || '🎲'}</div>
-      <span class="ida">A partir de ${j.idade.replace("+", "")} anos · ${j.aprende}</span>
-      <h3>${j.nome}</h3><p>${j.desc}</p>
-      ${j.pronto ? `<a class="btn sm" href="/testar/${j.id}">▶ Testar</a>` : '<span class="breve">Em breve</span>'}
+      <a class="capa" href="/testar/${j.id}" style="background:${CAPA[j.id]?.c || '#ddd'}" aria-label="Testar ${j.nome}"><img src="/capas/${j.id}.webp" alt="" loading="lazy" onerror="this.remove()"><span class="capa-e">${CAPA[j.id]?.e || '🎲'}</span><span class="idade">${j.idade.replace('+', '')}+ anos</span></a>
+      <h3>${j.nome}</h3>
+      <span class="ensina">📚 ${j.aprende}</span>
+      <p>${j.desc}</p>
+      <a class="btn sm cor" href="/testar/${j.id}">▶ Jogar grátis</a>
     </article>`).join('');
   const f = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   document.getElementById('precos-l').innerHTML = d.preco.pacotes.map((x) => `

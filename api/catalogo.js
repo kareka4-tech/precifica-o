@@ -12,14 +12,15 @@ export const JOGOS = [
   { id: "baloes", nome: "Estoura Balões", idade: "2+", aprende: "Cores e números", desc: "Toque nos balões e aprenda cores e números.", pronto: false },
   { id: "contar", nome: "Contar 1, 2, 3", idade: "2+", aprende: "Números", desc: "Conte os bichinhos e toque no número certo.", pronto: false },
   { id: "formas", nome: "Cores e Formas", idade: "2+", aprende: "Cores e formas", desc: "Encaixe cada forma no lugar da mesma cor.", pronto: false },
-  { id: "vestir", nome: "Vestir o Bichinho", idade: "2+", aprende: "Criatividade", desc: "Escolha roupas e fantasias para os bichinhos.", pronto: false },
+  { id: "vestir", nome: "Hora de Vestir", idade: "2+", aprende: "Criatividade e rotina", desc: "Monte o look certo para cada passeio, com roupas de menino ou de menina.", pronto: false },
   { id: "letras", nome: "Primeiras Letras", idade: "4+", aprende: "Letras e nome", desc: "Monte o próprio nome e o da família letra por letra.", pronto: false },
   { id: "quebracabeca", nome: "Quebra-cabeça", idade: "4+", aprende: "Percepção", desc: "Monte figuras peça por peça.", pronto: false },
   { id: "labirinto", nome: "Labirinto", idade: "5+", aprende: "Orientação", desc: "Leve o personagem até a saída.", pronto: false },
   { id: "velha", nome: "Jogo da Velha", idade: "5+", aprende: "Estratégia", desc: "Desafie a mamãe ou o papai (o computador joga por eles).", pronto: false },
   { id: "cobrinha", nome: "Cobrinha", idade: "7+", aprende: "Reflexo", desc: "Coma as frutas e cresça sem bater.", pronto: false },
   { id: "frutas2048", nome: "2048 de Frutas", idade: "8+", aprende: "Matemática", desc: "Junte frutas iguais até a fruta dourada.", pronto: false },
-  { id: "plataforma", nome: "Aventura de Plataforma", idade: "6+", aprende: "Coordenação", desc: "Corra, pule e salve a família.", pronto: false },
+  { id: "corrida", nome: "Corrida Infinita", idade: "5+", aprende: "Reflexo e números", desc: "Corra, pule e pegue as estrelas certas sem parar.", pronto: false },
+  { id: "ingles", nome: "Inglês Divertido", idade: "4+", aprende: "Inglês: cores, números, animais", desc: "Aprenda as primeiras palavras em inglês ouvindo e tocando.", pronto: false },
 ];
 // Preços (dono, 15/12/2026): todos os jogos R$ 9,90; pacotes menores mais baratos. Validade: 6 meses.
 export const MESES = 6;
