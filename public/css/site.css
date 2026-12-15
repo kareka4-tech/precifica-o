@@ -188,3 +188,7 @@ input, select { width: 100%; font: 600 17px var(--body); padding: 12px 14px; bor
 }
 @media (max-width: 420px) { .nav a.btn.sm[href="/meus"] { display: none; } .logo { font-size: 20px; } }
 @media (max-width: 760px) { .fixo.ver { transform: none; } }
+.idades { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.idades button { font: 800 16px var(--body); padding: 10px 16px; border-radius: 99px; border: 2px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.idades button.on { background: var(--grape); border-color: var(--grape); color: #fff; }
+@media (max-width: 760px) { .idades button { font-size: 16px; padding: 10px 14px; } }

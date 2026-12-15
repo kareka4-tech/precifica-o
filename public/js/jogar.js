@@ -11,6 +11,18 @@ const JOGO = {
   oeste: { nome: 'Velho Oeste', mod: M('oeste') },
   cacapalavras: { nome: 'Caça-palavras', mod: M('cacapalavras') },
   engarrafamento: { nome: 'Engarrafamento', mod: M('engarrafamento') },
+  baloes: { nome: 'Estoura Balões', mod: M('baloes'), idadePropria: true },
+  contar: { nome: 'Contar 1, 2, 3', mod: M('contar'), idadePropria: true },
+  formas: { nome: 'Cores e Formas', mod: M('formas'), idadePropria: true },
+  vestir: { nome: 'Vestir', mod: M('vestir'), idadePropria: true },
+  letras: { nome: 'Primeiras Letras', mod: M('letras'), idadePropria: true },
+  ingles: { nome: 'Inglês Divertido', mod: M('ingles'), idadePropria: true },
+  quebracabeca: { nome: 'Quebra-cabeça', mod: M('quebracabeca'), idadePropria: true },
+  labirinto: { nome: 'Labirinto', mod: M('labirinto'), idadePropria: true },
+  velha: { nome: 'Jogo da Velha', mod: M('velha'), idadePropria: true },
+  cobrinha: { nome: 'Cobrinha', mod: M('cobrinha'), idadePropria: true },
+  frutas2048: { nome: '2048 de Frutas', mod: M('frutas2048'), idadePropria: true },
+  corrida: { nome: 'Corrida Infinita', mod: M('corrida'), idadePropria: true },
 };
 // fase interna pela idade (jogos sem dificuldade própria): os maiores começam mais à frente
 const pula = (idade) => (idade >= 11 ? 10 : idade >= 9 ? 5 : 0);
@@ -40,8 +52,12 @@ const PARABENS = [
 async function inicia() {
   if (demo) {
     const idade = Number(new URLSearchParams(location.search).get('idade')) || 6;
-    C = { codigo: 'demo', crianca: 'Bia', idade, familia: [{ quem: 'Mamãe', nome: 'Ana' }, { quem: 'Papai', nome: 'João' }], jogos: [chave].filter((j) => JOGO[j]), progresso: {} };
+    C = { codigo: 'demo', crianca: 'Bia', idade, sexo: new URLSearchParams(location.search).get('sexo') || 'menina', familia: [{ quem: 'Mamãe', nome: 'Ana' }, { quem: 'Papai', nome: 'João' }], jogos: [chave].filter((j) => JOGO[j]), progresso: {} };
     if (!C.jogos.length) C.jogos = ['garrafinhas'];
+    // trava do teste: no máximo 3 jogos diferentes por aparelho; depois, só criando o grátis
+    const vistos = ler('mj:testes', []);
+    if (!vistos.includes(C.jogos[0]) && vistos.length >= 3) return parede();
+    if (!vistos.includes(C.jogos[0])) guardar('mj:testes', [...vistos, C.jogos[0]]);
   } else {
     const r = await fetch(`/api/jogo?c=${encodeURIComponent(chave || '')}`);
     const d = await r.json().catch(() => ({}));
@@ -57,6 +73,12 @@ async function inicia() {
   hub();
 }
 
+function parede() {
+  app.innerHTML = `<main class="wrap fim"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>
+    <h1 style="font-size:36px">Gostou dos testes? 🎉</h1>
+    <p style="font-size:19px;max-width:520px">Você já testou 3 jogos. Agora crie o <b>jogo grátis com o nome do seu filho</b>: leva 2 minutos e ele joga sem limite de fases.</p>
+    <a class="btn cor" href="/criar">Criar o jogo grátis</a><a class="btn sm" href="/meus">Já tenho conta</a></main>`;
+}
 function fim(d) {
   const venc = d.status === 'vencido';
   app.innerHTML = `<main class="wrap fim"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>
@@ -70,7 +92,7 @@ function fim(d) {
 function hub() {
   const p = alguem(Math.floor(Math.random() * 10));
   app.innerHTML = `<main class="wrap hub">
-    <div class="hub-top"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>${demo ? `<span class="teste">Versão de teste · <label>idade <select id="id">${[...Array(13)].map((_, i) => `<option ${i + 2 === C.idade ? 'selected' : ''}>${i + 2}</option>`).join('')}</select></label></span>` : ''}</div>
+    <div class="hub-top"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>${!demo ? `<a class="btn sm" href="/meus?c=${encodeURIComponent(C.codigo)}">✏️ Editar</a>` : ''}${demo ? `<span class="teste">Versão de teste · <label>idade <select id="id">${[...Array(13)].map((_, i) => `<option ${i + 2 === C.idade ? 'selected' : ''}>${i + 2}</option>`).join('')}</select></label></span>` : ''}</div>
     <h1 style="margin-top:16px">Oi, <span>${esc(C.crianca)}</span>! 👋</h1>
     <div class="recado">${esc(RECADOS[0](p, C.crianca))}</div>
     <div class="cards">${C.jogos.filter((j) => JOGO[j]).map((j) => `<button class="card" data-j="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}</div><b>${JOGO[j].nome} ${demo ? '' : 'da ' + esc(C.crianca)}</b><small>Fase ${fase(j)}</small></button>`).join('')}</div>
@@ -95,6 +117,7 @@ function salvaFase(j, n) {
 let atual = null;
 async function jogar(j, n = fase(j)) {
   globalThis.MJ_IDADE = C.idade;
+  globalThis.MJ_CRIANCA = { crianca: C.crianca, sexo: C.sexo || '', familia: C.familia || [] };
   if (demo && n > 3) n = 3; // demonstração: só as 3 primeiras fases
   const mod = await import(JOGO[j].mod);
   app.innerHTML = `<div class="play">

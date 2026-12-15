@@ -73,9 +73,11 @@
   </section>
 
   <section class="wrap sec" id="jogos">
-    <h2>21 jogos que ensinam de verdade</h2>
-    <p class="sub">Toque em qualquer jogo e jogue agora, sem cadastro.</p>
+    <h2>Jogos que ensinam de verdade</h2>
+    <p class="sub">Escolha a idade do seu filho e toque num jogo para testar.</p>
+    <div class="idades" id="idades" role="group" aria-label="Idade"><button data-i="0" class="on">Todas</button><button data-i="3">2 a 4 anos</button><button data-i="6">5 a 7 anos</button><button data-i="9">8 anos ou mais</button></div>
     <div class="jogos" id="lista"></div>
+    <p style="text-align:center;margin-top:18px"><button class="btn" id="todos">Ver todos os 21 jogos</button></p>
   </section>
 
   <section class="wrap sec" id="como">
@@ -128,14 +130,21 @@
 <script>
 (async () => {
   const d = await (await fetch('/api/catalogo')).json();
-  document.getElementById('lista').innerHTML = d.jogos.map((j) => `
+  const prontos = d.jogos.filter((j) => j.pronto);
+  let faixa = 0, tudo = false;
+  const cabe = (j) => { const min = parseInt(j.idade); return !faixa || (faixa === 3 ? min <= 4 : faixa === 6 ? min >= 3 && min <= 7 : min >= 5); };
+  const desenha = () => { const l = prontos.filter(cabe); document.getElementById('lista').innerHTML = l.slice(0, tudo ? 99 : 6).map(card).join(''); document.getElementById('todos').hidden = tudo || l.length <= 6; document.getElementById('todos').textContent = `Ver todos os ${l.length} jogos`; };
+  document.getElementById('idades').onclick = (e) => { const b = e.target.closest('[data-i]'); if (!b) return; faixa = +b.dataset.i; document.querySelectorAll('#idades button').forEach((x) => x.classList.toggle('on', x === b)); desenha(); };
+  document.getElementById('todos').onclick = () => { tudo = true; desenha(); };
+  const card = (j) => `
     <article class="jogo">
       <a class="capa" href="/testar/${j.id}" style="background:${CAPA[j.id]?.c || '#ddd'}" aria-label="Testar ${j.nome}"><img src="/capas/${j.id}.webp" alt="" loading="lazy" onerror="this.remove()"><span class="capa-e">${CAPA[j.id]?.e || '🎲'}</span><span class="idade">${j.idade.replace('+', '')}+ anos</span></a>
       <h3>${j.nome}</h3>
       <span class="ensina">📚 ${j.aprende}</span>
       <p>${j.desc}</p>
-      <a class="btn sm cor" href="/testar/${j.id}">▶ Jogar grátis</a>
-    </article>`).join('');
+      <a class="btn sm cor" href="/testar/${j.id}">▶ Testar</a>
+    </article>`;
+  desenha();
   const f = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   document.getElementById('precos-l').innerHTML = d.preco.pacotes.map((x) => `
     <div class="preco ${x.dest ? 'dest' : ''}">${x.dest ? '<span class="tag">Mais escolhido</span>' : ''}<small>${x.nome}</small><b>${f(x.preco)}</b>

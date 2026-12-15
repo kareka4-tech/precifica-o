@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>.item { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 8px; } .item h3 { font-size: 24px; } .item small { color: var(--mut); } .lk { word-break: break-all; font-weight: 800; }</style>
 </head><body>
-<header class="wrap nav"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a><a class="btn sm cor" href="/criar">Criar outro jogo</a></header>
+<header class="wrap nav"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a><a class="btn sm cor" href="/criar">+ Novo jogo</a></header>
 <main class="wrap" style="max-width:720px;padding-bottom:60px">
   <h1 style="font-size:clamp(32px,5vw,48px);margin:8px 0 6px">Meus jogos</h1>
   <p class="sub">Entre com o WhatsApp (ou e-mail) e a senha que você criou na compra.</p>
@@ -43,8 +43,15 @@ $('#f').onsubmit = async (e) => {
       return `<div class="item"><h3>${esc(x.crianca)}, ${x.idade} anos</h3>
       <small>${x.jogos.length} jogo(s) · ${venc ? 'Venceu' : ST[x.status] || x.status}${x.valido_ate ? ' · vale até ' + new Date(x.valido_ate).toLocaleDateString('pt-BR') : ''}</small>
       <div class="lk">${link}</div>
-      <details><summary style="cursor:pointer;font-weight:800">Editar a família do jogo</summary><div class="fam" data-c="${x.codigo}" style="margin-top:10px">${(x.familia || []).map((f) => linhaF(f)).join('')}</div>
-      <div class="cta" style="margin-top:8px"><button class="btn sm" data-add="${x.codigo}">+ Parente</button><button class="btn sm sol" data-sv="${x.codigo}">Salvar família</button></div></details>
+      <details ${new URLSearchParams(location.search).get('c') === x.codigo ? 'open' : ''}><summary style="cursor:pointer;font-weight:800;font-size:18px">✏️ Editar o jogo (nome, idade, família)</summary>
+        <div class="ed" data-ed="${x.codigo}" style="display:grid;gap:10px;margin-top:10px">
+          <div class="dois"><div class="campo"><label>Nome da criança</label><input data-k="crianca" maxlength="24" value="${esc(x.crianca)}"></div>
+          <div class="campo"><label>Idade</label><select data-k="idade">${[...Array(13)].map((_, i) => `<option ${i + 2 === x.idade ? 'selected' : ''} value="${i + 2}">${i + 2} anos</option>`).join('')}</select></div></div>
+          <div class="campo"><label>Menino ou menina</label><select data-k="sexo"><option value="menina" ${x.sexo === 'menina' ? 'selected' : ''}>👧 Menina</option><option value="menino" ${x.sexo === 'menino' ? 'selected' : ''}>👦 Menino</option></select></div>
+          <label style="font-weight:800">Família no jogo</label>
+          <div class="fam" data-c="${x.codigo}">${(x.familia || []).map((f) => linhaF(f)).join('')}</div>
+        </div>
+        <div class="cta" style="margin-top:8px"><button class="btn sm" data-add="${x.codigo}">+ Parente</button><button class="btn sm sol" data-sv="${x.codigo}">Salvar</button></div></details>
       <div class="cta">${x.status === 'pago' && !venc ? `<a class="btn sm cor" href="${link}" target="_blank" rel="noopener">▶ Abrir o jogo</a>` : ''}<button class="btn sm" data-l="${link}">Copiar link</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Jogo da ' + x.crianca + ' 🎮 ' + link)}">Mandar no WhatsApp</a>
         ${x.status === 'aguardando' ? `<button class="btn sm sol" data-pg="${x.codigo}">Pagar com Pix</button>` : ''}${x.status === 'pago' && x.pacote !== 'todos' ? `<button class="btn sm sol" data-up="${x.codigo}">Liberar todos os jogos</button>` : ''}${venc || (x.valido_ate && new Date(x.valido_ate) - Date.now() < 30 * 864e5) ? `<button class="btn sm cor" data-rn="${x.codigo}">Renovar 6 meses</button>` : ''}</div></div>`; }).join('') || '<p>Nenhum jogo nesta conta ainda. <a href="/criar">Criar agora</a></p>';
     const H = d.chamados || [];
@@ -57,7 +64,7 @@ $('#f').onsubmit = async (e) => {
       const ad = ev.target.closest('[data-add]'); if (ad) return document.querySelector(`.fam[data-c="${ad.dataset.add}"]`).insertAdjacentHTML('beforeend', linhaF());
       const sv = ev.target.closest('[data-sv]');
       if (sv) { const fam = [...document.querySelectorAll(`.fam[data-c="${sv.dataset.sv}"] .fam-l`)].map((l) => ({ quem: l.querySelector('select').value, nome: l.querySelector('input').value }));
-        const r = await fetch('/api/conta', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ a: 'familia', codigo: sv.dataset.sv, familia: fam, login: $('#login').value, senha: $('#senha').value }) });
+        const r = await fetch('/api/conta', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ a: 'editar', codigo: sv.dataset.sv, familia: fam, ...Object.fromEntries([...document.querySelectorAll(`[data-ed="${sv.dataset.sv}"] [data-k]`)].map((i) => [i.dataset.k, i.value])), login: $('#login').value, senha: $('#senha').value }) });
         sv.textContent = r.ok ? 'Salvo! ✔' : 'Não salvou'; return; }
       const pg = ev.target.closest('[data-pg],[data-up],[data-rn]');
       if (pg) { const { pagarPix } = await import('/js/pix.js'); return pagarPix({ codigo: pg.dataset.pg || pg.dataset.up || pg.dataset.rn, pacote: pg.dataset.up ? 'todos' : undefined, renovar: !!pg.dataset.rn, titulo: pg.textContent, onPago: () => $('#f').requestSubmit() }); }

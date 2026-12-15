@@ -17,9 +17,15 @@ Object.assign(globalThis.CAPA, {
   formas: { e: '🔺', c: 'linear-gradient(135deg,#ffd23f55,#8b5cf655)' },
   vestir: { e: '👗', c: 'linear-gradient(135deg,#ff5c8a55,#8b5cf655)' },
   letras: { e: '🔠', c: 'linear-gradient(135deg,#38bdf855,#ffd23f55)' },
+  ingles: { e: '🌎', c: 'linear-gradient(135deg,#ff5c8a55,#38bdf855)' },
   quebracabeca: { e: '🧩', c: 'linear-gradient(135deg,#a3e63555,#38bdf855)' },
   labirinto: { e: '🌀', c: 'linear-gradient(135deg,#8b5cf655,#38bdf855)' },
   velha: { e: '⭕', c: 'linear-gradient(135deg,#ff5c8a55,#ffd23f55)' },
   cobrinha: { e: '🐍', c: 'linear-gradient(135deg,#a3e63555,#3ee6a855)' },
   frutas2048: { e: '🍉', c: 'linear-gradient(135deg,#ff5c8a55,#a3e63555)' },
+});
+Object.assign(globalThis.CAPA, {
+  corrida: { e: '🏃', c: 'linear-gradient(135deg,#ffd6e6,#c9ecff)' },
+  ingles: { e: '🇺🇸', c: 'linear-gradient(135deg,#c9ecff,#ffe7a6)' },
+  baloes: { e: '🎈', c: 'linear-gradient(135deg,#ffd6e6,#ffe7a6)' },
 });
