@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ff8a5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ariella">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="description" content="Mundo da Ariella - explore a cidade, corra pelos três mundos e resolva o mistério do sino com os amigos.">
+<title>Mundo da Ariella</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffb347'/%3E%3Cpath d='M32 12l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/minigames.css">
+<link rel="stylesheet" href="css/platformer.css">
+<link rel="stylesheet" href="css/tinta.css">
+<script src="js/antizoom.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- barra superior (menus) -->
+  <header id="topbar" class="hidden">
+    <button class="chip" id="btn-home" aria-label="Painel">🏠 <span id="top-name"></span></button>
+    <div class="spacer"></div>
+    <span class="chip stat" title="Estrelas">⭐ <b id="top-stars">0</b></span>
+    <span class="chip stat" title="Moedas">🪙 <b id="top-coins">0</b></span>
+    <span class="chip sync" id="sync-dot" title="Salvamento">●</span>
+    <button class="theme-pill" id="btn-tema" data-theme-toggle type="button">🌙</button>
+    <button class="icon-btn" id="btn-mute" aria-label="Som">🔊</button>
+  </header>
+
+  <!-- 1. ENTRADA: so o nome -->
+  <section id="scr-entrada" class="screen">
+    <canvas id="logo-bg" aria-hidden="true"></canvas>
+    <div class="entrada-box">
+      <h1 class="logo" aria-label="Mundo da Ariella">
+        <span class="logo-small">Mundo da</span>
+        <span class="logo-big" id="logo-letters">Ariella</span>
+      </h1>
+      <form id="form-entrada" class="card glass" autocomplete="off">
+        <label for="in-nome">Qual é o seu nome, aventureiro?</label>
+        <input id="in-nome" maxlength="16" placeholder="Seu nome" required autocapitalize="words" enterkeyhint="go">
+        <input id="in-invite" type="hidden">
+        <p class="msg" id="entrada-msg" role="status"></p>
+        <button class="btn big primary" id="btn-entrar" type="submit">Entrar no mundo ✨</button>
+      </form>
+      <div class="entrada-foot">
+        <button class="theme-pill" id="btn-tema2" data-theme-toggle type="button">🌙</button>
+        <button class="icon-btn" id="btn-mute2" aria-label="Som">🔊</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CRIAR PERSONAGEM -->
+  <section id="scr-criar" class="screen hidden">
+    <div class="wrap">
+      <h2 class="title">Crie seu herói</h2>
+      <div class="criar-grid">
+        <div class="card preview-card">
+          <canvas id="cv-preview" width="320" height="320"></canvas>
+          <p class="hero-desc" id="hero-desc"></p>
+        </div>
+        <div class="card opts">
+          <h3>Herói</h3>
+          <div class="pick-row" id="pick-hero"></div>
+          <h3>Cor da roupa</h3>
+          <div class="pick-row colors" id="pick-color"></div>
+          <h3>Acessório</h3>
+          <div class="pick-row" id="pick-acc"></div>
+          <h3>Pet companheiro</h3>
+          <div class="pick-row" id="pick-pet"></div>
+          <h3>Nome do herói</h3>
+          <input id="in-hero-name" maxlength="16" placeholder="Nome do herói">
+          <button class="btn big primary" id="btn-salvar-heroi">Pronto! Vamos lá 🚀</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PAINEL DO JOGADOR -->
+  <section id="scr-painel" class="screen hidden">
+    <div class="wrap">
+      <div class="painel-grid">
+        <div class="card hero-card">
+          <canvas id="cv-hero" width="240" height="240"></canvas>
+          <h2 id="p-hero-name"></h2>
+          <p class="muted" id="p-player-name"></p>
+          <div class="stats">
+            <div><b id="p-stars">0</b><span>estrelas</span></div>
+            <div><b id="p-coins">0</b><span>moedas</span></div>
+            <div><b id="p-levels">0/3</b><span>fases</span></div>
+          </div>
+          <button class="btn big primary" id="btn-jogar">🎮 Jogar</button>
+          <p class="small muted" id="p-where"></p>
+          <div class="row tight">
+            <button class="btn ghost" id="btn-editar">✏️ Mudar visual</button>
+            <button class="btn ghost" id="btn-sair">🚪 Trocar de jogador</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Mistério: o sino sumido da cidade</h3>
+          <div id="p-progress" class="progress-list"></div>
+          <h3>Conquistas</h3>
+          <div id="p-ach" class="ach-grid"></div>
+        </div>
+        <div class="card">
+          <h3>🏆 Placar dos aventureiros</h3>
+          <ol id="p-board" class="board"></ol>
+          <p class="muted small" id="p-board-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. MUNDO DE CIMA (cidade e casas) -->
+  <section id="scr-mundo" class="screen hidden fs-keep">
+    <canvas id="world"></canvas>
+    <div class="whud">
+      <span class="hchip">🪙 <b id="w-coins">0</b></span>
+      <span class="hchip">🔍 <b id="w-clues">0/5</b></span>
+      <span class="hchip hidden" id="w-held"></span>
+    </div>
+    <div class="wobj" id="w-obj"></div>
+    <div class="wplace hidden" id="w-place"></div>
+  </section>
+
+  <!-- 5. FASE DE PLATAFORMA -->
+  <section id="scr-jogo" class="screen hidden fs-keep">
+    <canvas id="game"></canvas>
+  </section>
+
+  <!-- botoes do jogo (mundo e fase) -->
+  <div id="play-top" class="play-top hidden fs-keep">
+    <button class="icon-btn dark" id="btn-menu" aria-label="Menu">⏸</button>
+    <button class="icon-btn dark" id="btn-mute3" aria-label="Som">🔊</button>
+  </div>
+  <div id="controls" class="controls hidden fs-keep" aria-hidden="true">
+    <div class="pad" id="pad"><span class="pa up">▲</span><span class="pa dn">▼</span><span class="pa lf">◀</span><span class="pa rt">▶</span><span class="knob" id="knob"></span></div>
+    <div class="rbtns">
+      <button class="tbtn act" id="b-acao"><span>A</span><small id="b-acao-l">Ação</small></button>
+      <button class="tbtn jmp" id="b-pulo"><span>⤒</span><small>Pulo</small></button>
+    </div>
+  </div>
+  <div id="rotate" class="rotate hidden fs-keep"><div><div class="rot-ico">📱</div><p>Gire o aparelho e jogue deitado</p></div></div>
+
+  <!-- balao de fala -->
+  <div id="dlg" class="dlg hidden fs-keep" role="dialog" aria-live="polite">
+    <canvas id="dlg-face" width="96" height="96"></canvas>
+    <div class="dlg-body">
+      <b id="dlg-who"></b>
+      <p id="dlg-text"></p>
+      <span class="dlg-next">toque para continuar ▸</span>
+    </div>
+  </div>
+
+  <!-- modal generico (enigma, resultado, pausa) -->
+  <div id="modal" class="modal hidden fs-keep" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modal-card"></div>
+  </div>
+
+  <div id="toast" class="toast hidden fs-keep"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/minigames/arcade.js"></script>
+<script type="module" src="js/cityfs.js"></script>
+</body>
+</html>

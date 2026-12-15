@@ -1,17 +1,37 @@
 // Jogos à venda (mostruário). Preço por jogo e pacotes.
 export const JOGOS = [
-  { id: "garrafinhas", nome: "Garrafinhas Coloridas", idade: "3+", desc: "Separe as cores nas garrafinhas. Fica mais difícil conforme a idade.", pronto: true },
-  { id: "memoria", nome: "Jogo da Memória", idade: "3+", desc: "Vire as cartas e ache os pares.", pronto: false },
-  { id: "combina3", nome: "Combina 3", idade: "5+", desc: "Junte 3 iguais e faça pontos.", pronto: false },
-  { id: "cacapalavras", nome: "Caça-palavras", idade: "7+", desc: "Ache as palavras escondidas, com o nome da família.", pronto: false },
-  { id: "baloes", nome: "Estoura Balões", idade: "2+", desc: "Toque nos balões e aprenda cores e números.", pronto: false },
-  { id: "plataforma", nome: "Aventura de Plataforma", idade: "6+", desc: "Corra, pule e salve a família.", pronto: false },
+  { id: "garrafinhas", nome: "Garrafinhas Coloridas", idade: "3+", aprende: "Cores e raciocínio", desc: "Separe as cores nas garrafinhas. Fica mais difícil conforme a idade.", pronto: true },
+  { id: "memoria", nome: "Jogo da Memória", idade: "3+", aprende: "Memória e atenção", desc: "Vire as cartas e ache os pares antes do tempo acabar.", pronto: true },
+  { id: "prateleiras", nome: "Prateleiras de Doces", idade: "5+", aprende: "Organização e lógica", desc: "Arrume os doces iguais nas prateleiras certas.", pronto: true },
+  { id: "combina3", nome: "Combina 3", idade: "5+", aprende: "Estratégia e cores", desc: "Junte 3 iguais, faça combos e bata a meta da fase.", pronto: true },
+  { id: "pintamundo", nome: "Pinta Mundo", idade: "6+", aprende: "Coordenação e reflexo", desc: "Corra pelo mapa e pinte mais chão que os robôs.", pronto: true },
+  { id: "kpop", nome: "Palco Estrela", idade: "6+", aprende: "Ritmo e concentração", desc: "Toque no ritmo da música e brilhe no palco.", pronto: true },
+  { id: "oeste", nome: "Velho Oeste", idade: "7+", aprende: "Reflexo e tempo", desc: "Pule, laçe e acerte os alvos na aventura do oeste.", pronto: true },
+  { id: "cacapalavras", nome: "Caça-palavras", idade: "7+", aprende: "Leitura e letras", desc: "Ache as palavras escondidas no quadro.", pronto: true },
+  { id: "engarrafamento", nome: "Engarrafamento", idade: "8+", aprende: "Planejamento", desc: "Tire os carros do estacionamento na ordem certa.", pronto: true },
+  { id: "baloes", nome: "Estoura Balões", idade: "2+", aprende: "Cores e números", desc: "Toque nos balões e aprenda cores e números.", pronto: false },
+  { id: "contar", nome: "Contar 1, 2, 3", idade: "2+", aprende: "Números", desc: "Conte os bichinhos e toque no número certo.", pronto: false },
+  { id: "formas", nome: "Cores e Formas", idade: "2+", aprende: "Cores e formas", desc: "Encaixe cada forma no lugar da mesma cor.", pronto: false },
+  { id: "vestir", nome: "Vestir o Bichinho", idade: "2+", aprende: "Criatividade", desc: "Escolha roupas e fantasias para os bichinhos.", pronto: false },
+  { id: "letras", nome: "Primeiras Letras", idade: "4+", aprende: "Letras e nome", desc: "Monte o próprio nome e o da família letra por letra.", pronto: false },
+  { id: "quebracabeca", nome: "Quebra-cabeça", idade: "4+", aprende: "Percepção", desc: "Monte figuras peça por peça.", pronto: false },
+  { id: "labirinto", nome: "Labirinto", idade: "5+", aprende: "Orientação", desc: "Leve o personagem até a saída.", pronto: false },
+  { id: "velha", nome: "Jogo da Velha", idade: "5+", aprende: "Estratégia", desc: "Desafie a mamãe ou o papai (o computador joga por eles).", pronto: false },
+  { id: "cobrinha", nome: "Cobrinha", idade: "7+", aprende: "Reflexo", desc: "Coma as frutas e cresça sem bater.", pronto: false },
+  { id: "frutas2048", nome: "2048 de Frutas", idade: "8+", aprende: "Matemática", desc: "Junte frutas iguais até a fruta dourada.", pronto: false },
+  { id: "plataforma", nome: "Aventura de Plataforma", idade: "6+", aprende: "Coordenação", desc: "Corra, pule e salve a família.", pronto: false },
 ];
-export const PRECO = { avulso: 19.9, pacotes: [{ id: "p5", jogos: 5, preco: 79.9 }, { id: "p10", jogos: 10, preco: 139.9 }] };
-export function valorDe(n) {
-  const p = [...PRECO.pacotes].reverse().find((x) => n >= x.jogos);
-  if (!p) return Math.round(n * PRECO.avulso * 100) / 100;
-  return Math.round((p.preco + (n - p.jogos) * PRECO.avulso) * 100) / 100;
+// Preços provisórios: o dono vai definir. pacotes com jogos: 0 = todos os jogos.
+export const PRECO = { avulso: 9.9, pacotes: [
+  { id: "p5", nome: "Pacote 5 jogos", jogos: 5, preco: 29.9 },
+  { id: "p10", nome: "Pacote 10 jogos", jogos: 10, preco: 39.9, dest: true },
+  { id: "todos", nome: "Todos os jogos", jogos: 0, preco: 49.9 },
+] };
+export function valorDe(n, pacote) {
+  const p = PRECO.pacotes.find((x) => x.id === pacote);
+  if (p && (!p.jogos || n <= p.jogos)) return p.preco;
+  const ps = PRECO.pacotes.filter((x) => x.jogos && n <= x.jogos).sort((a, b) => a.preco - b.preco)[0];
+  return Math.min(Math.round(n * PRECO.avulso * 100) / 100, ps ? ps.preco : Infinity, PRECO.pacotes.find((x) => !x.jogos).preco);
 }
 export default function handler(req, res) {
   res.setHeader("content-type", "application/json; charset=utf-8");

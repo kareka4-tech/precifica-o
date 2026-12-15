@@ -1,8 +1,19 @@
 // Meu Jogo Favorito — tela da criança: abre pelo link /j/codigo (ou /testar/jogo para a demonstração)
 import './catalogo.js';
+const M = (id) => `/mundo/js/minigames/${id}/game.js`;
 const JOGO = {
-  garrafinhas: { nome: 'Garrafinhas', mod: '/mundo/js/minigames/garrafinhas/game.js' },
+  garrafinhas: { nome: 'Garrafinhas', mod: M('garrafinhas'), idadePropria: true },
+  memoria: { nome: 'Memória', mod: M('memoria') },
+  prateleiras: { nome: 'Prateleiras de Doces', mod: M('prateleiras') },
+  combina3: { nome: 'Combina 3', mod: M('combina3') },
+  pintamundo: { nome: 'Pinta Mundo', mod: M('pintamundo') },
+  kpop: { nome: 'Palco Estrela', mod: M('kpop') },
+  oeste: { nome: 'Velho Oeste', mod: M('oeste') },
+  cacapalavras: { nome: 'Caça-palavras', mod: M('cacapalavras') },
+  engarrafamento: { nome: 'Engarrafamento', mod: M('engarrafamento') },
 };
+// fase interna pela idade (jogos sem dificuldade própria): os maiores começam mais à frente
+const pula = (idade) => (idade >= 11 ? 10 : idade >= 9 ? 5 : 0);
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const [, rota, chave] = location.pathname.split('/');
@@ -75,14 +86,22 @@ async function jogar(j, n = fase(j)) {
   const mod = await import(JOGO[j].mod);
   app.innerHTML = `<div class="play">
     <div class="play-top"><button class="btn sm" id="volta">← Jogos</button><h2>${JOGO[j].nome} · Fase ${n}</h2><div class="play-info" id="info"></div></div>
-    <div class="play-hint" id="hint"></div>
+    <div class="play-hint" id="hint"></div><div class="play-side" id="side"></div>
     <div class="play-stage" id="stage"><div class="fala" id="fala">${esc(RECADOS[n % RECADOS.length](alguem(n), C.crianca))}</div></div>
     <div class="play-tools" id="tools"></div></div>`;
   const stage = document.getElementById('stage');
   setTimeout(() => { const f = document.getElementById('fala'); if (f) f.style.opacity = '0'; }, 3500);
   document.getElementById('volta').onclick = () => { atual?.destroy?.(); atual = null; hub(); };
   const ui = {
-    stage, tools: document.getElementById('tools'),
+    stage, tools: document.getElementById('tools'), side: document.getElementById('side'),
+    lose: (msg) => {
+      const v = document.createElement('div'); v.className = 'venceu';
+      v.innerHTML = `<div><h3>Quase!</h3><p><b>${esc(typeof msg === 'string' ? msg : 'Não foi dessa vez.')}</b></p><p>${esc(quem(alguem(n + 2)))} disse: tenta de novo, ${esc(C.crianca)}!</p>
+        <button class="btn sol" id="de">Tentar de novo</button><button class="btn sm" id="sair">Voltar aos jogos</button></div>`;
+      stage.appendChild(v);
+      v.querySelector('#de').onclick = () => { atual?.destroy?.(); jogar(j, n); };
+      v.querySelector('#sair').onclick = () => { atual?.destroy?.(); atual = null; hub(); };
+    },
     info: (h) => { document.getElementById('info').innerHTML = h; },
     hint: (t) => { document.getElementById('hint').textContent = t; },
     win: ({ stars = 1 } = {}) => {
@@ -98,7 +117,7 @@ async function jogar(j, n = fase(j)) {
       v.querySelector('#sair').onclick = () => { atual?.destroy?.(); atual = null; hub(); };
     },
   };
-  atual = mod.start(ui, n);
+  atual = mod.start(ui, JOGO[j].idadePropria ? n : n + pula(C.idade));
 }
 
 inicia().catch((e) => { console.error(e); fim({ erro: 'Não consegui abrir agora. Tente de novo.' }); });

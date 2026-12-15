@@ -7,3 +7,19 @@ globalThis.CAPA = {
   baloes: { e: '🎈', c: 'linear-gradient(135deg,#ffd9cf,#ffe9b3)' },
   plataforma: { e: '🏃', c: 'linear-gradient(135deg,#cfe3ff,#c9f2ec)' },
 };
+Object.assign(globalThis.CAPA, {
+  prateleiras: { e: '🍭', c: 'linear-gradient(135deg,#ff5c8a55,#ffd23f55)' },
+  pintamundo: { e: '🖌️', c: 'linear-gradient(135deg,#38bdf855,#a3e63555)' },
+  kpop: { e: '🎤', c: 'linear-gradient(135deg,#8b5cf655,#ff5c8a55)' },
+  oeste: { e: '🤠', c: 'linear-gradient(135deg,#ffd23f55,#ff8a3d55)' },
+  engarrafamento: { e: '🚗', c: 'linear-gradient(135deg,#38bdf855,#3ee6a855)' },
+  contar: { e: '🔢', c: 'linear-gradient(135deg,#3ee6a855,#38bdf855)' },
+  formas: { e: '🔺', c: 'linear-gradient(135deg,#ffd23f55,#8b5cf655)' },
+  vestir: { e: '👗', c: 'linear-gradient(135deg,#ff5c8a55,#8b5cf655)' },
+  letras: { e: '🔠', c: 'linear-gradient(135deg,#38bdf855,#ffd23f55)' },
+  quebracabeca: { e: '🧩', c: 'linear-gradient(135deg,#a3e63555,#38bdf855)' },
+  labirinto: { e: '🌀', c: 'linear-gradient(135deg,#8b5cf655,#38bdf855)' },
+  velha: { e: '⭕', c: 'linear-gradient(135deg,#ff5c8a55,#ffd23f55)' },
+  cobrinha: { e: '🐍', c: 'linear-gradient(135deg,#a3e63555,#3ee6a855)' },
+  frutas2048: { e: '🍉', c: 'linear-gradient(135deg,#ff5c8a55,#a3e63555)' },
+});

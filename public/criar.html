@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Criar o jogo — Meu Jogo Favorito</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
 </head><body>
 <header class="wrap nav"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a></header>
@@ -28,7 +28,11 @@
     </div>
     <div class="dois">
       <div class="campo"><label for="resp">Seu nome</label><input id="resp" maxlength="60" autocomplete="name"></div>
-      <div class="campo"><label for="whats">Seu WhatsApp (com DDD)</label><input id="whats" inputmode="tel" autocomplete="tel" placeholder="(33) 99999-9999"><small>Para mandar o link do jogo.</small></div>
+      <div class="campo"><label for="whats">Seu WhatsApp (com DDD)</label><input id="whats" inputmode="tel" autocomplete="tel" placeholder="(33) 99999-9999"><small>É o seu login em "Meus jogos".</small></div>
+    </div>
+    <div class="dois">
+      <div class="campo"><label for="email">E-mail <small>(opcional)</small></label><input id="email" type="email" autocomplete="email"></div>
+      <div class="campo"><label for="senha">Crie uma senha</label><input id="senha" type="password" autocomplete="new-password" minlength="6"><small>Para pegar o link de novo quando quiser.</small></div>
     </div>
     <div class="total"><span id="tot">Escolha os jogos</span><button class="btn cor" type="submit" id="ir">Continuar para o pagamento</button></div>
     <p class="erro" id="erro" role="alert" hidden></p>
@@ -49,7 +53,8 @@ linha('Mamãe'); linha('Papai');
 $('#mais').onclick = () => { if ($('#fam').children.length < 10) linha('Vovó'); };
 let CAT = null;
 const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-function valor(n) { const p = [...CAT.preco.pacotes].reverse().find((x) => n >= x.jogos); return p ? p.preco + (n - p.jogos) * CAT.preco.avulso : n * CAT.preco.avulso; }
+const PAC = new URLSearchParams(location.search).get('pacote') || '';
+function valor(n) { const P = CAT.preco.pacotes, p = P.find((x) => x.id === PAC); if (p && (!p.jogos || n <= p.jogos)) return p.preco; const ps = P.filter((x) => x.jogos && n <= x.jogos).sort((a, b) => a.preco - b.preco)[0]; return Math.min(n * CAT.preco.avulso, ps ? ps.preco : Infinity, P.find((x) => !x.jogos).preco); }
 function soma() {
   const n = document.querySelectorAll('#esc input:checked').length;
   document.querySelectorAll('#esc label').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
@@ -66,7 +71,7 @@ $('#f').onsubmit = async (e) => {
   const body = {
     crianca: $('#crianca').value, idade: $('#idade').value, responsavel: $('#resp').value, whats: $('#whats').value,
     familia: [...document.querySelectorAll('.fam-l')].map((l) => ({ quem: l.querySelector('select').value, nome: l.querySelector('input').value })),
-    jogos: [...document.querySelectorAll('#esc input:checked')].map((i) => i.value),
+    jogos: [...document.querySelectorAll('#esc input:checked')].map((i) => i.value), email: $('#email').value, senha: $('#senha').value, pacote: PAC,
   };
   try {
     const r = await fetch('/api/pedido', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -80,7 +85,8 @@ $('#f').onsubmit = async (e) => {
       <div class="aviso">O pagamento por Pix aparece aqui assim que estiver ativo. Por enquanto, fale com a gente no WhatsApp para pagar e liberar.</div>
       <p>Guarde o link do jogo. Ele abre assim que o pagamento for confirmado:</p>
       <p style="word-break:break-all"><b>${link}</b></p>
-      <button class="btn sm" type="button" id="cp">Copiar link</button>`;
+      <div class="cta"><button class="btn sm" type="button" id="cp">Copiar link</button><a class="btn sm cor" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Jogo da ' + body.crianca + ' 🎮 ' + link)}">Mandar o link no meu WhatsApp</a></div>
+      <p><small>Perdeu o link? Entre em <a href="/meus">Meus jogos</a> com o seu WhatsApp e a senha.</small></p>`;
     $('#cp').onclick = () => navigator.clipboard?.writeText(link).then(() => ($('#cp').textContent = 'Copiado!'), () => {});
   } catch (x) { $('#erro').textContent = x.message; $('#erro').hidden = false; }
   finally { $('#ir').disabled = false; }

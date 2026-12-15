@@ -1,0 +1,56 @@
+import { shade } from '../common.js';
+export const PALETTE = ['#ff4d6d', '#ff9f1c', '#ffd23f', '#2fb67c', '#2ec4b6', '#3a8bff', '#8e5cf7', '#ff70c8', '#a0663f'];
+const TAU = Math.PI * 2;
+const C = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); };
+const E = (g, x, y, rx, ry, a = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); };
+const eyes = (g, y = -0.1, dx = 0.22, r = 0.08) => { g.fillStyle = '#3b2440'; C(g, -dx, y, r); g.fill(); C(g, dx, y, r); g.fill(); g.fillStyle = '#fff'; C(g, -dx + r * 0.35, y - r * 0.35, r * 0.35); g.fill(); C(g, dx + r * 0.35, y - r * 0.35, r * 0.35); g.fill(); };
+const smile = (g, y = 0.12, w = 0.16) => { g.strokeStyle = '#3b2440'; g.lineWidth = 0.06; g.lineCap = 'round'; g.beginPath(); g.arc(0, y - w * 0.6, w, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke(); };
+const fillOut = (g, c) => { g.fillStyle = c; g.fill(); g.lineWidth = 0.07; g.strokeStyle = shade(c, -0.45); g.stroke(); };
+function star5(g, r1, r2) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? r2 : r1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); }
+export const SHAPES = {
+sol(g, c) { g.strokeStyle = c; g.lineWidth = 0.12; g.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = (i * TAU) / 8; g.beginPath(); g.moveTo(Math.cos(a) * 0.62, Math.sin(a) * 0.62); g.lineTo(Math.cos(a) * 0.85, Math.sin(a) * 0.85); g.stroke(); } C(g, 0, 0, 0.5); fillOut(g, c); eyes(g, -0.08, 0.17, 0.07); smile(g, 0.14); },
+lua(g, c) { g.beginPath(); g.arc(0, 0, 0.75, 0.6, TAU - 0.6 + 0.0001, false); g.arc(0.38, -0.1, 0.55, TAU - 1.1, 1.3, true); g.closePath(); fillOut(g, c); g.fillStyle = '#3b2440'; C(g, -0.38, -0.1, 0.07); g.fill(); },
+estrela(g, c) { star5(g, 0.85, 0.38); fillOut(g, c); eyes(g, 0.02, 0.14, 0.06); },
+coracao(g, c) { g.beginPath(); g.moveTo(0, 0.75); g.bezierCurveTo(-1.05, 0.05, -0.55, -0.85, 0, -0.32); g.bezierCurveTo(0.55, -0.85, 1.05, 0.05, 0, 0.75); fillOut(g, c); g.fillStyle = 'rgba(255,255,255,.55)'; E(g, -0.35, -0.25, 0.12, 0.08, -0.6); g.fill(); },
+flor(g, c) { for (let i = 0; i < 6; i++) { const a = (i * TAU) / 6; E(g, Math.cos(a) * 0.45, Math.sin(a) * 0.45, 0.32, 0.22, a); fillOut(g, c); } C(g, 0, 0, 0.28); fillOut(g, '#ffd23f'); },
+maca(g, c) { g.beginPath(); g.moveTo(0, -0.45); g.bezierCurveTo(-0.95, -0.85, -0.95, 0.85, 0, 0.75); g.bezierCurveTo(0.95, 0.85, 0.95, -0.85, 0, -0.45); fillOut(g, c); g.strokeStyle = '#7a4a2a'; g.lineWidth = 0.09; g.beginPath(); g.moveTo(0, -0.45); g.lineTo(0.08, -0.8); g.stroke(); E(g, 0.3, -0.72, 0.2, 0.1, -0.4); fillOut(g, '#2fb67c'); },
+cereja(g, c) { g.strokeStyle = '#2f8a4a'; g.lineWidth = 0.08; g.beginPath(); g.moveTo(-0.35, 0.25); g.quadraticCurveTo(-0.1, -0.5, 0.25, -0.8); g.moveTo(0.35, 0.3); g.quadraticCurveTo(0.3, -0.4, 0.25, -0.8); g.stroke(); C(g, -0.38, 0.42, 0.3); fillOut(g, c); C(g, 0.38, 0.47, 0.3); fillOut(g, c); },
+peixe(g, c) { g.beginPath(); g.moveTo(0.85, 0); g.quadraticCurveTo(0.2, -0.65, -0.45, 0); g.quadraticCurveTo(0.2, 0.65, 0.85, 0); g.moveTo(-0.4, 0); g.lineTo(-0.85, -0.4); g.lineTo(-0.85, 0.4); g.closePath(); fillOut(g, c); g.fillStyle = '#3b2440'; C(g, 0.45, -0.08, 0.08); g.fill(); },
+gato(g, c) { g.beginPath(); g.moveTo(-0.7, -0.15); g.lineTo(-0.6, -0.8); g.lineTo(-0.2, -0.5); g.lineTo(0.2, -0.5); g.lineTo(0.6, -0.8); g.lineTo(0.7, -0.15); g.quadraticCurveTo(0.75, 0.7, 0, 0.7); g.quadraticCurveTo(-0.75, 0.7, -0.7, -0.15); fillOut(g, c); eyes(g, 0, 0.27, 0.08); g.fillStyle = '#ff70a0'; C(g, 0, 0.2, 0.06); g.fill(); },
+coelho(g, c) { E(g, -0.25, -0.5, 0.15, 0.4, -0.15); fillOut(g, c); E(g, 0.25, -0.5, 0.15, 0.4, 0.15); fillOut(g, c); C(g, 0, 0.25, 0.5); fillOut(g, c); eyes(g, 0.15, 0.2, 0.07); g.fillStyle = '#ff70a0'; C(g, 0, 0.35, 0.06); g.fill(); },
+passaro(g, c) { C(g, -0.05, 0.1, 0.6); fillOut(g, c); g.beginPath(); g.moveTo(0.5, -0.05); g.lineTo(0.88, 0.08); g.lineTo(0.5, 0.2); fillOut(g, '#ffb933'); g.fillStyle = '#3b2440'; C(g, 0.25, -0.1, 0.08); g.fill(); E(g, -0.25, 0.25, 0.28, 0.16, -0.5); fillOut(g, shade(c, 0.3)); },
+borboleta(g, c) { for (const s of [-1, 1]) { E(g, s * 0.42, -0.25, 0.38, 0.32, s * 0.5); fillOut(g, c); E(g, s * 0.35, 0.35, 0.26, 0.24, -s * 0.4); fillOut(g, shade(c, 0.25)); } E(g, 0, 0, 0.1, 0.55); fillOut(g, '#3b2440'); },
+cogumelo(g, c) { g.beginPath(); g.moveTo(-0.85, 0); g.quadraticCurveTo(0, -1.05, 0.85, 0); g.closePath(); fillOut(g, c); g.fillStyle = '#fff'; C(g, -0.35, -0.3, 0.12); g.fill(); C(g, 0.25, -0.4, 0.1); g.fill(); g.beginPath(); g.rect(-0.25, 0, 0.5, 0.7); fillOut(g, '#fff4e0'); },
+arvore(g, c) { g.beginPath(); g.rect(-0.12, 0.2, 0.24, 0.65); fillOut(g, '#a0663f'); C(g, 0, -0.2, 0.42); fillOut(g, c); C(g, -0.38, 0.05, 0.3); fillOut(g, c); C(g, 0.38, 0.05, 0.3); fillOut(g, c); },
+casa(g, c) { g.beginPath(); g.rect(-0.6, -0.1, 1.2, 0.85); fillOut(g, '#fff4e0'); g.beginPath(); g.moveTo(-0.8, -0.05); g.lineTo(0, -0.8); g.lineTo(0.8, -0.05); g.closePath(); fillOut(g, c); g.beginPath(); g.rect(-0.15, 0.3, 0.3, 0.45); fillOut(g, shade(c, -0.2)); },
+carro(g, c) { g.beginPath(); g.moveTo(-0.85, 0.35); g.lineTo(-0.85, 0); g.lineTo(-0.5, -0.05); g.lineTo(-0.3, -0.45); g.lineTo(0.35, -0.45); g.lineTo(0.55, -0.05); g.lineTo(0.85, 0); g.lineTo(0.85, 0.35); g.closePath(); fillOut(g, c); C(g, -0.45, 0.4, 0.2); fillOut(g, '#3b2440'); C(g, 0.45, 0.4, 0.2); fillOut(g, '#3b2440'); g.fillStyle = '#cfeeff'; g.fillRect(-0.22, -0.38, 0.5, 0.3); },
+barco(g, c) { g.beginPath(); g.moveTo(-0.85, 0.25); g.lineTo(0.85, 0.25); g.lineTo(0.55, 0.65); g.lineTo(-0.55, 0.65); g.closePath(); fillOut(g, c); g.beginPath(); g.moveTo(0, 0.2); g.lineTo(0, -0.8); g.lineTo(0.55, 0.1); g.closePath(); fillOut(g, '#fff'); },
+balao(g, c) { E(g, 0, -0.2, 0.5, 0.6); fillOut(g, c); g.strokeStyle = '#3b2440'; g.lineWidth = 0.05; g.beginPath(); g.moveTo(0, 0.42); g.quadraticCurveTo(0.15, 0.62, -0.05, 0.85); g.stroke(); g.fillStyle = 'rgba(255,255,255,.6)'; E(g, -0.2, -0.45, 0.1, 0.16, 0.4); g.fill(); },
+sorvete(g, c) { g.beginPath(); g.moveTo(-0.4, 0); g.lineTo(0, 0.85); g.lineTo(0.4, 0); g.closePath(); fillOut(g, '#e2a96b'); C(g, 0, -0.2, 0.42); fillOut(g, c); C(g, 0.05, -0.65, 0.1); fillOut(g, '#ff4d6d'); },
+bolinho(g, c) { g.beginPath(); g.moveTo(-0.55, 0); g.lineTo(-0.4, 0.75); g.lineTo(0.4, 0.75); g.lineTo(0.55, 0); g.closePath(); fillOut(g, '#ffb38a'); g.beginPath(); g.moveTo(-0.65, 0.05); g.quadraticCurveTo(-0.7, -0.65, 0, -0.6); g.quadraticCurveTo(0.7, -0.65, 0.65, 0.05); g.closePath(); fillOut(g, c); C(g, 0, -0.68, 0.12); fillOut(g, '#ff4d6d'); },
+guardachuva(g, c) { g.beginPath(); g.moveTo(-0.85, 0); g.quadraticCurveTo(0, -1.0, 0.85, 0); g.closePath(); fillOut(g, c); g.strokeStyle = '#3b2440'; g.lineWidth = 0.08; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 0.6); g.arc(-0.15, 0.6, 0.15, 0, Math.PI); g.stroke(); },
+foguete(g, c) { g.beginPath(); g.moveTo(0, -0.85); g.quadraticCurveTo(0.45, -0.4, 0.3, 0.45); g.lineTo(-0.3, 0.45); g.quadraticCurveTo(-0.45, -0.4, 0, -0.85); fillOut(g, '#f2f2f8'); C(g, 0, -0.15, 0.15); fillOut(g, c); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 0.3, 0.1); g.lineTo(s * 0.55, 0.6); g.lineTo(s * 0.25, 0.45); fillOut(g, c); } g.beginPath(); g.moveTo(-0.15, 0.5); g.lineTo(0, 0.88); g.lineTo(0.15, 0.5); fillOut(g, '#ffb933'); },
+gota(g, c) { g.beginPath(); g.moveTo(0, -0.85); g.quadraticCurveTo(0.65, 0, 0.55, 0.3); g.arc(0, 0.3, 0.55, 0, Math.PI); g.quadraticCurveTo(-0.65, 0, 0, -0.85); fillOut(g, c); eyes(g, 0.25, 0.18, 0.07); },
+folha(g, c) { g.beginPath(); g.moveTo(-0.7, 0.7); g.quadraticCurveTo(-0.7, -0.6, 0.75, -0.75); g.quadraticCurveTo(0.6, 0.7, -0.7, 0.7); fillOut(g, c); g.strokeStyle = shade(c, -0.4); g.lineWidth = 0.05; g.beginPath(); g.moveTo(-0.6, 0.6); g.lineTo(0.5, -0.5); g.stroke(); },
+nuvem(g, c) { g.beginPath(); g.arc(-0.35, 0.1, 0.35, Math.PI * 0.5, Math.PI * 1.5); g.arc(0, -0.2, 0.42, Math.PI, 0); g.arc(0.4, 0.1, 0.33, Math.PI * 1.5, Math.PI * 0.5); g.closePath(); fillOut(g, c); eyes(g, 0.05, 0.18, 0.06); },
+nota(g, c) { g.beginPath(); g.rect(-0.05, -0.75, 0.14, 1.1); fillOut(g, c); E(g, -0.25, 0.4, 0.3, 0.22, -0.4); fillOut(g, c); g.beginPath(); g.moveTo(0.09, -0.75); g.quadraticCurveTo(0.6, -0.55, 0.45, -0.15); g.lineTo(0.09, -0.4); fillOut(g, c); },
+coroa(g, c) { g.beginPath(); g.moveTo(-0.75, 0.5); g.lineTo(-0.8, -0.45); g.lineTo(-0.4, -0.05); g.lineTo(0, -0.65); g.lineTo(0.4, -0.05); g.lineTo(0.8, -0.45); g.lineTo(0.75, 0.5); g.closePath(); fillOut(g, c); C(g, 0, 0.18, 0.12); fillOut(g, '#ff4d6d'); },
+diamante(g, c) { g.beginPath(); g.moveTo(-0.75, -0.2); g.lineTo(-0.4, -0.65); g.lineTo(0.4, -0.65); g.lineTo(0.75, -0.2); g.lineTo(0, 0.8); g.closePath(); fillOut(g, c); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 0.05; g.beginPath(); g.moveTo(-0.75, -0.2); g.lineTo(0.75, -0.2); g.moveTo(-0.2, -0.65); g.lineTo(0, 0.8); g.lineTo(0.2, -0.65); g.stroke(); },
+sino(g, c) { g.beginPath(); g.moveTo(-0.65, 0.45); g.quadraticCurveTo(-0.5, 0.3, -0.5, -0.1); g.quadraticCurveTo(-0.5, -0.7, 0, -0.7); g.quadraticCurveTo(0.5, -0.7, 0.5, -0.1); g.quadraticCurveTo(0.5, 0.3, 0.65, 0.45); g.closePath(); fillOut(g, c); C(g, 0, 0.6, 0.14); fillOut(g, '#a0663f'); },
+tartaruga(g, c) { C(g, 0.62, 0.1, 0.2); fillOut(g, '#8ac926'); for (const [x, y] of [[-0.45, 0.45], [0.35, 0.45]]) { E(g, x, y, 0.16, 0.12); fillOut(g, '#8ac926'); } g.beginPath(); g.arc(-0.05, 0.3, 0.6, Math.PI, 0); g.closePath(); fillOut(g, c); g.fillStyle = 'rgba(255,255,255,.35)'; C(g, -0.05, 0.05, 0.15); g.fill(); },
+pinguim(g, c) { E(g, 0, 0.05, 0.55, 0.78); fillOut(g, c); E(g, 0, 0.2, 0.36, 0.55); g.fillStyle = '#fff'; g.fill(); eyes(g, -0.3, 0.15, 0.07); g.beginPath(); g.moveTo(-0.1, -0.15); g.lineTo(0.1, -0.15); g.lineTo(0, 0.02); fillOut(g, '#ffb933'); },
+abacaxi(g, c) { E(g, 0, 0.25, 0.45, 0.58); fillOut(g, c); g.strokeStyle = shade(c, -0.35); g.lineWidth = 0.04; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(-0.45, 0.25 + i * 0.2 - 0.2); g.lineTo(0.45, 0.25 + i * 0.2 + 0.2); g.stroke(); } for (const a of [-0.5, 0, 0.5]) { g.save(); g.translate(0, -0.3); g.rotate(a); E(g, 0, -0.3, 0.1, 0.3); fillOut(g, '#2fb67c'); g.restore(); } },
+};
+export const SHAPE_NAMES = Object.keys(SHAPES);
+const NAT = { sol: 2, lua: 2, estrela: 2, coracao: 0, flor: 7, maca: 0, cereja: 0, peixe: 1, gato: 1, coelho: 6, passaro: 5, borboleta: 6, cogumelo: 0, arvore: 3,
+casa: 0, carro: 5, barco: 0, balao: 7, sorvete: 7, bolinho: 4, guardachuva: 6, foguete: 0, gota: 5, folha: 3, nuvem: 4, nota: 6, coroa: 2, diamante: 4, sino: 2, tartaruga: 3, pinguim: 5, abacaxi: 2 };
+export const natural = (name) => PALETTE[NAT[name] ?? 0];
+export function drawBack(g, w, h, dark) {
+const gr = g.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+gr.addColorStop(0, dark ? '#5b3fd6' : '#7c5cff'); gr.addColorStop(1, dark ? '#b0307e' : '#ff70c8');
+g.fillStyle = gr; g.fill();
+g.fillStyle = 'rgba(255,255,255,.22)';
+const s = Math.min(w, h) * 0.12;
+for (let y = -h / 2 + s; y < h / 2; y += s * 2.2) for (let x = -w / 2 + s * ((y / s) % 2 ? 1 : 2); x < w / 2; x += s * 2.2) { g.save(); g.translate(x, y); g.scale(s * 0.5, s * 0.5); star5(g, 1, 0.45); g.fill(); g.restore(); }
+g.save(); g.scale(Math.min(w, h) * 0.22, Math.min(w, h) * 0.22); star5(g, 1, 0.45); g.fillStyle = '#fff'; g.fill(); g.restore();
+}

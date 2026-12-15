@@ -26,3 +26,11 @@
 .venceu h3 { font-size: 30px; }
 .fim { padding-block: 60px; text-align: center; display: grid; gap: 16px; justify-items: center; }
 @media (max-width: 600px) { .play-info { width: 100%; order: 3; font-size: 14px; } .play-top h2 { font-size: 20px; } }
+.play-side { padding: 0 14px 4px; color: var(--mut); font-weight: 700; font-size: 15px; display: flex; gap: 12px; flex-wrap: wrap; }
+.play-side:empty { display: none; }
+.play { background: var(--bg); }
+.card { background: var(--card); border: 2px solid var(--line); box-shadow: 0 5px 0 #05061280; }
+.recado { background: var(--card); border: 2px solid var(--line); }
+.hub h1 span { color: var(--sun); }
+.venceu > div { background: var(--card); border: 2px solid var(--line); box-shadow: 0 8px 0 #05061280; }
+.fala { background: var(--card); border: 2px solid var(--line); }

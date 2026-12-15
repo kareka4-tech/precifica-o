@@ -20,6 +20,10 @@ export function prepara() {
       criado_em timestamptz not null default now(),
       obs text
     )`;
+    await sql`create table if not exists mj_contas (id serial primary key, whats text unique, email text, senha text not null, criado_em timestamptz not null default now())`;
+    await sql`alter table mj_pedidos add column if not exists conta_id int`;
+    await sql`alter table mj_pedidos add column if not exists pacote text`;
+    await sql`create table if not exists mj_chamados (id serial primary key, conta_id int, contato text, tipo text not null default 'ajuda', texto text not null, resposta text, status text not null default 'aberto', criado_em timestamptz not null default now(), respondido_em timestamptz)`;
     await sql`create table if not exists mj_progresso (codigo text not null, jogo text not null, fase int not null default 1, estrelas jsonb not null default '{}', at timestamptz not null default now(), primary key (codigo, jogo))`;
   })().catch((e) => { pronto = null; throw e; }));
 }
@@ -29,3 +33,8 @@ export async function corpo(req) {
   let t = ""; for await (const c of req) t += c; try { return JSON.parse(t || "{}"); } catch { return {}; }
 }
 export const limpa = (s, n = 40) => String(s ?? "").replace(/[<>{}\[\]\\]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
+
+import { scryptSync, randomBytes as rb, timingSafeEqual as tse } from "node:crypto";
+export const hashSenha = (s) => { const sal = rb(16); return `${sal.toString("hex")}:${scryptSync(String(s), sal, 32).toString("hex")}`; };
+export const confere = (s, h) => { try { const [sal, hx] = String(h).split(":"); const a = scryptSync(String(s), Buffer.from(sal, "hex"), 32), b = Buffer.from(hx, "hex"); return a.length === b.length && tse(a, b); } catch { return false; } };
+export const soNum = (s) => String(s || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "").slice(0, 11);

@@ -1,15 +1,21 @@
 // Painel do dono: lista os jogos vendidos, libera (pago), dá mais dias, bloqueia. Senha: ADMIN_KEY (nas configurações da Vercel).
 import { timingSafeEqual } from "node:crypto";
-import { sql, prepara, json, corpo, limpa } from "./_db.js";
+import { randomBytes } from "node:crypto";
+import { sql, prepara, json, corpo, limpa, hashSenha } from "./_db.js";
 
+const tent = new Map();
+const igual = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const autorizado = (req) => {
-  const k = process.env.ADMIN_KEY || "", d = String(req.headers["x-admin"] || "");
-  if (!k || d.length !== k.length) return false;
-  return timingSafeEqual(Buffer.from(d), Buffer.from(k));
+  const k = process.env.ADMIN_KEY || "", em = String(process.env.ADMIN_EMAIL || "").toLowerCase();
+  const d = String(req.headers["x-admin"] || ""), e = String(req.headers["x-admin-email"] || "").trim().toLowerCase();
+  return !!k && igual(d, k) && (!em || e === em);
 };
 
 export default async function handler(req, res) {
-  if (!autorizado(req)) return json(res, 401, { erro: "Senha incorreta." });
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0], t = tent.get(ip) || { n: 0, at: Date.now() };
+  if (Date.now() - t.at > 15 * 6e4) { t.n = 0; t.at = Date.now(); }
+  if (t.n >= 8) return json(res, 429, { erro: "Muitas tentativas. Espere 15 minutos." });
+  if (!autorizado(req)) { t.n++; tent.set(ip, t); return json(res, 401, { erro: "E-mail ou senha incorretos." }); }
   if (!sql) return json(res, 503, { erro: "Banco de dados não conectado." });
   try {
     await prepara();
@@ -19,8 +25,22 @@ export default async function handler(req, res) {
     else if (b.a === "dias" && c) { const d = Math.max(1, Math.min(730, Number(b.dias) || 30)); await sql`update mj_pedidos set status = 'pago', valido_ate = greatest(coalesce(valido_ate, now()), now()) + make_interval(days => ${d}) where codigo = ${c}`; }
     else if (b.a === "bloquear" && c) await sql`update mj_pedidos set status = 'bloqueado' where codigo = ${c}`;
     else if (b.a === "desbloquear" && c) await sql`update mj_pedidos set status = 'pago' where codigo = ${c}`;
-    const lista = await sql`select codigo, crianca, idade, jogos, responsavel, whats, valor, status, pago_em, valido_ate, criado_em from mj_pedidos order by criado_em desc limit 300`;
-    const [t] = await sql`select count(*) filter (where status = 'pago' and (valido_ate is null or valido_ate > now()))::int as ativos, coalesce(sum(valor) filter (where status = 'pago'), 0)::numeric as total, count(*) filter (where status = 'aguardando')::int as aguardando from mj_pedidos`;
-    return json(res, 200, { lista, resumo: t });
+    let novaSenha = "";
+    if (b.a === "senha" && c) { // senha provisória para o responsável que esqueceu
+      novaSenha = [...randomBytes(6)].map((x) => "abcdefghjkmnpqrstuvwxyz23456789"[x % 31]).join("");
+      await sql`update mj_contas set senha = ${hashSenha(novaSenha)} where id = (select conta_id from mj_pedidos where codigo = ${c})`;
+    }
+    if (b.a === "responder" && Number(b.id)) await sql`update mj_chamados set resposta = ${limpa(b.resposta, 1000)}, status = 'respondido', respondido_em = now() where id = ${Number(b.id)}`;
+    if (b.a === "fechar" && Number(b.id)) await sql`update mj_chamados set status = 'fechado' where id = ${Number(b.id)}`;
+    const chamados = await sql`select h.id, h.tipo, h.texto, h.resposta, h.status, h.contato, h.criado_em, c.whats, c.email from mj_chamados h left join mj_contas c on c.id = h.conta_id order by (h.status = 'aberto') desc, h.criado_em desc limit 100`;
+    const lista = await sql`select p.codigo, p.crianca, p.idade, p.jogos, p.responsavel, p.whats, c.email, p.valor, p.status, p.pago_em, p.valido_ate, p.criado_em from mj_pedidos p left join mj_contas c on c.id = p.conta_id order by p.criado_em desc limit 300`;
+    const [r] = await sql`select count(*) filter (where status = 'pago' and (valido_ate is null or valido_ate > now()))::int as ativos,
+      coalesce(sum(valor) filter (where status = 'pago'), 0)::numeric as total,
+      coalesce(sum(valor) filter (where status = 'pago' and pago_em >= date_trunc('month', now())), 0)::numeric as mes,
+      coalesce(sum(valor) filter (where status = 'pago' and pago_em >= date_trunc('day', now())), 0)::numeric as hoje,
+      count(*) filter (where status = 'aguardando')::int as aguardando,
+      count(*) filter (where status = 'pago' and valido_ate between now() and now() + interval '30 days')::int as vencendo,
+      (select count(*)::int from mj_contas) as contas from mj_pedidos`;
+    return json(res, 200, { lista, chamados, resumo: { ...r, abertos: chamados.filter((x) => x.status === "aberto").length }, novaSenha });
   } catch (e) { console.error("admin", e); return json(res, 500, { erro: "Erro no painel." }); }
 }
