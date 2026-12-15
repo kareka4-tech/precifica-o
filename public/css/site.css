@@ -134,7 +134,8 @@ input, select { width: 100%; font: 600 17px var(--body); padding: 12px 14px; bor
   .logo { font-size: 19px; gap: 8px; }
   .logo i { width: 34px; height: 34px; font-size: 18px; border-radius: 10px; }
   .nav .cta { gap: 6px; flex-wrap: nowrap; }
-  .nav .btn.sm { padding: 7px 11px; font-size: 14px; }
+  .nav .btn.sm { padding: 7px 11px; font-size: 14px; white-space: nowrap; }
+  .logo { white-space: nowrap; }
   .hero { padding-block: 10px 36px; gap: 26px; }
   .hero h1 { font-size: 40px; }
   .hero p { font-size: 17.5px; margin: 14px 0 20px; }
