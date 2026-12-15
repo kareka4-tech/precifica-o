@@ -33,7 +33,8 @@ export default async function handler(req, res) {
     if (!(valor > 0)) return json(res, 400, { erro: "Valor inválido." });
     // reaproveita um Pix pendente igual dos últimos 25 min
     const [ja] = await sql`select id, qr, qr64, valor from mj_pagamentos where codigo = ${codigo} and tipo = ${tipo} and coalesce(pacote, '') = ${pacote || ""} and status = 'pendente' and criado_em > now() - interval '25 minutes' order by criado_em desc limit 1`;
-    if (ja && !escolha.length) return json(res, 200, { id: ja.id, qr: ja.qr, qr64: ja.qr64, valor: Number(ja.valor) });
+    if (ja && escolha.length) await sql`update mj_pagamentos set escolha = ${JSON.stringify(escolha)}::jsonb where id = ${ja.id} and status = 'pendente'`;
+    if (ja) return json(res, 200, { id: ja.id, qr: ja.qr, qr64: ja.qr64, valor: Number(ja.valor) });
     return json(res, 200, await criaPix({ codigo, tipo, pacote, valor, email: p.email, descricao: desc, escolha }));
   } catch (e) { console.error("pix", e); return json(res, 500, { erro: "Não consegui gerar o Pix agora. Tente de novo." }); }
 }
