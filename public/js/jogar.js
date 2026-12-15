@@ -147,19 +147,22 @@ function salvaFase(j, n) {
 }
 
 let atual = null;
+function sairCheia() { const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen)?.call(d)?.catch?.(() => {}); }
 async function jogar(j, n = fase(j)) {
   globalThis.MJ_IDADE = C.idade;
   globalThis.MJ_CRIANCA = { crianca: C.crianca, sexo: C.sexo || '', familia: C.familia || [] };
   if (demo && n > 3) n = 3; // demonstração: só as 3 primeiras fases
   const mod = await import(JOGO[j].mod);
   app.innerHTML = `<div class="play">
-    <div class="play-top"><button class="btn sm" id="volta">← Jogos</button><h2>${JOGO[j].nome} · Fase ${n}</h2><div class="play-info" id="info"></div></div>
+    <div class="play-top"><button class="btn sm" id="volta">← Jogos</button><h2>${JOGO[j].nome} · Fase ${n}</h2><div class="play-info" id="info"></div>${document.fullscreenEnabled || document.webkitFullscreenEnabled ? '<button class="btn sm" id="cheia" aria-label="Tela cheia">⛶ Tela cheia</button>' : ''}</div>
     <div class="play-hint" id="hint"></div><div class="play-side" id="side"></div>
     <div class="play-stage" id="stage"><div class="fala" id="fala">${esc(RECADOS[n % RECADOS.length](alguem(n), C.crianca))}</div></div>
     <div class="play-tools" id="tools"></div></div>`;
   const stage = document.getElementById('stage');
   setTimeout(() => { const f = document.getElementById('fala'); if (f) f.style.opacity = '0'; }, 3500);
-  document.getElementById('volta').onclick = () => { atual?.destroy?.(); atual = null; hub(); };
+  document.getElementById('volta').onclick = () => { sairCheia(); atual?.destroy?.(); atual = null; hub(); };
+  const ch = document.getElementById('cheia');
+  if (ch) ch.onclick = () => { const d = document, el = d.documentElement; if (d.fullscreenElement || d.webkitFullscreenElement) sairCheia(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {}); };
   const ui = {
     stage, tools: document.getElementById('tools'), side: document.getElementById('side'),
     lose: (msg) => {
