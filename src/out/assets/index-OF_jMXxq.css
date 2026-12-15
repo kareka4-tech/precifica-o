@@ -183,3 +183,33 @@
 .mm-tag{padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(127,127,127,.12)}.mm-tag.min{background:rgba(201,59,59,.14);color:#c93b3b}.mm-tag.max{background:rgba(183,121,31,.16);color:#b7791f}.mm-tag.ok{background:rgba(31,138,91,.14);color:#1f8a5b}
 .mprel-movs{display:grid;gap:4px}
 @media print{body *{visibility:hidden}.mprel,.mprel *{visibility:visible}.mprel{position:absolute;inset:0;max-height:none;box-shadow:none}.mprel-ac{display:none}}
+
+/* 15/12/2026: formulário de insumos em grade de 12 colunas, campos alinhados; fornecedores */
+.grid-mat{grid-template-columns:repeat(12,minmax(0,1fr));gap:14px 16px;align-items:start}
+.grid-mat>*{min-width:0}
+.grid-mat .f-nome{grid-column:span 6}.grid-mat .f-cod{grid-column:span 3}.grid-mat .f-un{grid-column:span 3}
+.grid-mat .f-cor{grid-column:span 4}.grid-mat .f-preco{grid-column:span 4}.grid-mat .f-perda{grid-column:span 4}
+.grid-mat .f-forn{grid-column:span 12}.grid-mat .f-full{grid-column:1/-1}
+.grid-mat .f-forn .cor-sel-r{max-width:640px}
+.field>span{font-size:14px;font-weight:700}
+.cor-sel-r{display:flex;gap:8px;align-items:stretch}
+.cor-sel-r select{flex:1;min-width:0}
+.mini-btn{padding:0 14px!important;min-height:48px;font-size:14px!important}
+.ger-tit{font-size:15px}
+.cor-ger{padding:14px;gap:12px;background:#f7f9f6}
+.forn-info{color:#4b5a52;font-size:13px}
+.forn-form{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 14px}
+.forn-form .ff-nome{grid-column:span 4}.forn-form .ff-cont{grid-column:span 4}.forn-form .ff-tel{grid-column:span 4}
+.forn-form .ff-mail{grid-column:span 5}.forn-form .ff-obs{grid-column:span 7}
+.forn-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.forn-lista{display:grid;gap:8px}
+.forn-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line,#d6d3cb);border-radius:10px;background:#fff;flex-wrap:wrap}
+.forn-txt{display:grid;gap:2px;min-width:0;flex:1 1 220px}
+.forn-txt small{color:#4b5a52;overflow-wrap:anywhere}
+.forn-bt{display:flex;gap:6px;flex-wrap:wrap}
+.forn-bt .btn-ghost{padding:8px 12px;font-size:14px}
+.forn-x{color:#b3261e!important}
+@media (max-width:1100px){.grid-mat .f-nome{grid-column:span 12}.grid-mat .f-cod,.grid-mat .f-un{grid-column:span 6}}
+@media (max-width:760px){.grid-mat{grid-template-columns:repeat(12,minmax(0,1fr))}.grid-mat .f-cor{grid-column:span 12}.grid-mat .f-preco,.grid-mat .f-perda{grid-column:span 6}
+.forn-form .ff-nome,.forn-form .ff-cont,.forn-form .ff-tel,.forn-form .ff-mail,.forn-form .ff-obs{grid-column:span 12}}
+@media (max-width:420px){.grid-mat .f-cod,.grid-mat .f-un,.grid-mat .f-preco,.grid-mat .f-perda{grid-column:span 12}}
