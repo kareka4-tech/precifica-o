@@ -29,10 +29,11 @@ export default async function handler(req, res) {
     if (b.pacote) { const pk = PRECO.pacotes.find((x) => x.id === b.pacote); if (!pk) return json(res, 400, { erro: "Escolha o pacote." }); tipo = "pacote"; pacote = pk.id; valor = pk.preco; desc = `${pk.nome} - ${p.crianca}`; }
     else if (b.renovar) { const pk = PRECO.pacotes.find((x) => x.id === p.pacote) || PRECO.pacotes.find((x) => !x.jogos); tipo = "renova"; pacote = pk.id; valor = pk.preco; desc = `Renovação 6 meses - ${p.crianca}`; }
     else if (p.status === "pago") return json(res, 400, { erro: "Este jogo já está pago." });
+    const escolha = Array.isArray(b.escolha) ? [...new Set(b.escolha.map(String))].slice(0, 30) : [];
     if (!(valor > 0)) return json(res, 400, { erro: "Valor inválido." });
     // reaproveita um Pix pendente igual dos últimos 25 min
     const [ja] = await sql`select id, qr, qr64, valor from mj_pagamentos where codigo = ${codigo} and tipo = ${tipo} and coalesce(pacote, '') = ${pacote || ""} and status = 'pendente' and criado_em > now() - interval '25 minutes' order by criado_em desc limit 1`;
-    if (ja) return json(res, 200, { id: ja.id, qr: ja.qr, qr64: ja.qr64, valor: Number(ja.valor) });
-    return json(res, 200, await criaPix({ codigo, tipo, pacote, valor, email: p.email, descricao: desc }));
+    if (ja && !escolha.length) return json(res, 200, { id: ja.id, qr: ja.qr, qr64: ja.qr64, valor: Number(ja.valor) });
+    return json(res, 200, await criaPix({ codigo, tipo, pacote, valor, email: p.email, descricao: desc, escolha }));
   } catch (e) { console.error("pix", e); return json(res, 500, { erro: "Não consegui gerar o Pix agora. Tente de novo." }); }
 }

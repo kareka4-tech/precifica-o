@@ -1,13 +1,13 @@
 // Janela do Pix: gera o QR, mostra o copia-e-cola e libera sozinho quando o pagamento cai.
 const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-export async function pagarPix({ codigo, pacote, renovar, titulo = 'Pagar com Pix', onPago }) {
+export async function pagarPix({ codigo, pacote, renovar, escolha, titulo = 'Pagar com Pix', onPago }) {
   const box = document.createElement('div'); box.className = 'pix-fundo';
   box.innerHTML = `<div class="pix" role="dialog" aria-modal="true" aria-label="${titulo}"><h3>${titulo}</h3><p class="pix-st">Gerando o Pix…</p></div>`;
   document.body.appendChild(box);
   const el = box.querySelector('.pix');
   let vivo = true; const fecha = () => { vivo = false; box.remove(); };
   try {
-    const r = await fetch('/api/pix', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo, pacote, renovar }) });
+    const r = await fetch('/api/pix', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo, pacote, renovar, escolha }) });
     const d = await r.json(); if (!r.ok) throw new Error(d.erro || 'Não consegui gerar o Pix.');
     el.innerHTML = `<h3>${titulo}</h3><p class="pix-v">${brl(d.valor)}</p>
       ${d.qr64 ? `<img class="pix-qr" alt="QR Code do Pix" src="data:image/png;base64,${d.qr64}">` : ''}

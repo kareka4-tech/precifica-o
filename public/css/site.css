@@ -192,3 +192,20 @@ input, select { width: 100%; font: 600 17px var(--body); padding: 12px 14px; bor
 .idades button { font: 800 16px var(--body); padding: 10px 16px; border-radius: 99px; border: 2px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
 .idades button.on { background: var(--grape); border-color: var(--grape); color: #fff; }
 @media (max-width: 760px) { .idades button { font-size: 16px; padding: 10px 14px; } }
+
+.topo-of { padding-block: 0 8px; margin-top: -28px; }
+.ofs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.of { position: relative; display: grid; gap: 2px; text-align: center; text-decoration: none; color: var(--ink); background: var(--card); border: 2.5px solid var(--ink); border-radius: 18px; padding: 16px 8px 12px; box-shadow: 0 5px 0 var(--ink); }
+.of:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.of span { font-weight: 800; font-size: 16px; } .of b { font: 400 28px var(--display); } .of small { font-weight: 800; color: var(--grape); }
+.of.gr { background: var(--mint); color: #fff; } .of.gr small { color: #fff; }
+.of.dest { background: var(--sun); }
+.of i { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--coral); color: #fff; font-style: normal; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.jogo .cta { gap: 8px; }
+@media (max-width: 760px) {
+  .ofs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .topo-of { margin-top: -36px; }
+  .fixo { display: flex !important; gap: 8px; padding: 0 !important; background: none !important; box-shadow: none !important; }
+  .fixo a { flex: 1; text-align: center; text-decoration: none; padding: 15px 6px; border-radius: 16px; font: 400 19px var(--display); background: var(--lime); color: #14300a; box-shadow: 0 6px 0 #4f9a0e, 0 12px 30px #1d235040; white-space: nowrap; }
+  .fixo a.p { background: var(--sun); color: var(--ink); box-shadow: 0 6px 0 #c98f00, 0 12px 30px #1d235040; }
+}

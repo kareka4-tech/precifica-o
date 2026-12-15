@@ -19,8 +19,9 @@
       <h1>O celular pode <b>ensinar</b> em vez de só <em>distrair</em>.</h1>
       <p>Jogos educativos com o <b>nome do seu filho</b> e da família. Ele aprende <b>cores, letras, números e até inglês</b> brincando, e vai pedir para jogar de novo.</p>
       <div class="cta">
-        <a class="btn cor" href="/criar">Criar um jogo grátis</a>
-        <a class="btn" href="#jogos">Ver os 21 jogos</a>
+        <a class="btn cor" href="/criar">🎁 Criar um jogo grátis</a>
+        <a class="btn sol" href="#precos">🛒 Comprar pacote de jogos</a>
+        <a class="btn" href="#jogos">👀 Ver os 21 jogos</a>
       </div>
       <div class="chips"><span class="chip">🚫 Sem anúncios</span><span class="chip">🔒 Sem chat com estranhos</span><span class="chip">📱 Celular, tablet ou PC</span><span class="chip">🗓️ 6 meses de acesso</span></div>
     </div>
@@ -35,6 +36,10 @@
         <div><span style="background:#3ee6a8"></span></div>
       </div>
     </div>
+  </section>
+
+  <section class="wrap topo-of" aria-label="Preços">
+    <div class="ofs" id="ofs-topo"></div>
   </section>
 
   <section class="wrap sec">
@@ -119,11 +124,11 @@
     <div class="final">
       <h2>Dê um presente que ensina.</h2>
       <p>Em 2 minutos o jogo com o nome dele está pronto. Ele vai querer mostrar para todo mundo.</p>
-      <a class="btn cor" href="/criar">Criar um jogo grátis</a>
+      <div class="cta" style="justify-content:center"><a class="btn cor" href="/criar">🎁 Criar um jogo grátis</a><a class="btn sol" href="#precos">🛒 Ver pacotes</a></div>
     </div>
   </section>
 </main>
-<a class="fixo" href="/criar">🎮 Criar o jogo grátis do meu filho</a>
+<div class="fixo"><a href="/criar">🎁 Jogo grátis</a><a href="#precos" class="p">🛒 Pacotes</a></div>
 <script>(() => { const f = document.querySelector(".fixo"); const v = () => f.classList.toggle("ver", scrollY > 650); addEventListener("scroll", v, { passive: true }); v(); })();</script>
 <footer class="wrap foot">Meu Jogo Favorito · meujogofavorito.com · Jogos educativos personalizados</footer>
 <script src="/js/catalogo.js"></script>
@@ -142,7 +147,7 @@
       <h3>${j.nome}</h3>
       <span class="ensina">📚 ${j.aprende}</span>
       <p>${j.desc}</p>
-      <a class="btn sm cor" href="/testar/${j.id}">▶ Testar</a>
+      <div class="cta"><a class="btn sm cor" href="/testar/${j.id}">▶ Testar</a><a class="btn sm" href="#precos">🛒 Comprar</a></div>
     </article>`;
   desenha();
   const f = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -150,6 +155,7 @@
     <div class="preco ${x.dest ? 'dest' : ''}">${x.dest ? '<span class="tag">Mais escolhido</span>' : ''}<small>${x.nome}</small><b>${f(x.preco)}</b>
       <ul><li>${x.jogos ? x.jogos + ' jogos à escolha' : 'Todos os jogos'}</li><li>${x.jogos ? f(x.preco / x.jogos) + ' por jogo' : 'Inclui os jogos novos que chegarem'}</li><li>6 meses de acesso</li></ul>
       <a class="btn sm ${x.dest ? 'cor' : ''}" href="/criar?pacote=${x.id}">Escolher</a></div>`).join('');
+  document.getElementById('ofs-topo').innerHTML = `<a class="of gr" href="/criar"><span>1 jogo</span><b>Grátis</b><small>Criar agora</small></a>` + d.preco.pacotes.map((x) => `<a class="of ${x.dest ? 'dest' : ''}" href="/criar?pacote=${x.id}">${x.dest ? '<i>Mais escolhido</i>' : ''}<span>${x.jogos ? x.jogos + ' jogos' : 'Todos os ' + prontos.length}</span><b>${f(x.preco)}</b><small>Comprar</small></a>`).join('');
 })();
 </script>
 </body></html>

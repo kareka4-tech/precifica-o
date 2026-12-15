@@ -95,16 +95,48 @@ function hub() {
     <div class="hub-top"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>${!demo ? `<a class="btn sm" href="/meus?c=${encodeURIComponent(C.codigo)}">✏️ Editar</a>` : ''}${demo ? `<span class="teste">Versão de teste · <label>idade <select id="id">${[...Array(13)].map((_, i) => `<option ${i + 2 === C.idade ? 'selected' : ''}>${i + 2}</option>`).join('')}</select></label></span>` : ''}</div>
     <h1 style="margin-top:16px">Oi, <span>${esc(C.crianca)}</span>! 👋</h1>
     <div class="recado">${esc(RECADOS[0](p, C.crianca))}</div>
-    <div class="cards">${C.jogos.filter((j) => JOGO[j]).map((j) => `<button class="card" data-j="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}</div><b>${JOGO[j].nome} ${demo ? '' : 'da ' + esc(C.crianca)}</b><small>Fase ${fase(j)}</small></button>`).join('')}</div>
-    ${!demo && trancados().length ? `<div class="mais"><div><h2>Mais ${trancados().length} jogos esperando por ${esc(C.crianca)} 🔒</h2><p>Libere todos os jogos, no mesmo link, por 6 meses.</p></div><button class="btn cor" id="libera">Liberar todos por R$ 9,90</button></div>
-    <div class="cards">${trancados().map((j) => `<div class="card tranca"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}</div><b>${JOGO[j].nome}</b><small>🔒 Liberar</small></div>`).join('')}</div>` : ''}
+    <div class="cards">${C.jogos.filter((j) => JOGO[j]).map((j) => `<button class="card" data-j="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}<img src="/capas/${j}.webp" alt="" loading="lazy" onerror="this.remove()"></div><b>${JOGO[j].nome} ${demo ? '' : 'da ' + esc(C.crianca)}</b><small>Fase ${fase(j)}</small></button>`).join('')}</div>
+    ${!demo && trancados().length ? `<div class="mais" id="ofertas"><div><h2>Mais ${trancados().length} jogos esperando por ${esc(C.crianca)} 🔒</h2><p>Escolha um pacote. Libera na hora, no mesmo link, por 6 meses.</p></div>
+      <div class="ofs" id="ofs"><small>Carregando preços…</small></div>
+      <a class="btn sm ver" href="#outros">👀 Ver os outros jogos</a></div>
+    <div class="esc" id="esc" hidden><span id="esc-t"></span><button class="btn sm" id="esc-x">Cancelar</button><button class="btn cor" id="esc-p" disabled>Pagar</button></div>
+    <h2 id="outros" style="margin-top:22px">Outros jogos</h2>
+    <div class="cards">${trancados().map((j) => `<button class="card tranca" data-t="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}<img src="/capas/${j}.webp" alt="" loading="lazy" onerror="this.remove()"></div><b>${JOGO[j].nome}</b><small>🔒 Toque para liberar</small></button>`).join('')}</div>` : ''}
     ${demo ? '<p style="margin-top:24px"><a class="btn cor" href="/criar?jogo=' + esc(C.jogos[0]) + '">Criar com o nome do meu filho</a></p>' : ''}
   </main>`;
   app.querySelectorAll('.card[data-j]').forEach((b) => (b.onclick = () => jogar(b.dataset.j)));
-  const lb = () => import('/js/pix.js').then((m) => m.pagarPix({ codigo: C.codigo, pacote: 'todos', titulo: `Todos os jogos de ${C.crianca}`, onPago: () => location.reload() }));
-  document.getElementById('libera')?.addEventListener('click', lb);
-  app.querySelectorAll('.tranca').forEach((b) => (b.onclick = lb));
+  if (!demo && trancados().length) ofertas();
   const s = document.getElementById('id'); if (s) s.onchange = () => { location.search = `?idade=${s.value}`; };
+}
+
+// pacotes dentro do jogo: 5 ou 10 (a família escolhe quais) ou todos
+async function ofertas() {
+  const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const pix = (o) => import('/js/pix.js').then((m) => m.pagarPix({ codigo: C.codigo, onPago: () => location.reload(), ...o }));
+  let pk = [];
+  try { pk = (await (await fetch('/api/catalogo')).json()).preco.pacotes; } catch { pk = [{ id: 'todos', nome: 'Todos os jogos', preco: 9.9, dest: true }]; }
+  const tem = C.jogos.length, total = tem + trancados().length;
+  const uteis = pk.filter((x) => !x.jogos || (x.jogos > tem && x.jogos < total));
+  const box = document.getElementById('ofs');
+  box.innerHTML = uteis.map((x) => `<button class="of ${x.dest ? 'dest' : ''}" data-p="${x.id}">${x.dest ? '<i>Mais escolhido</i>' : ''}<span>${x.jogos ? x.jogos + ' jogos' : 'Todos os ' + total + ' jogos'}</span><b>${brl(x.preco)}</b></button>`).join('');
+  let sel = null, marc = new Set();
+  const esc = document.getElementById('esc'), t = document.getElementById('esc-t'), pg = document.getElementById('esc-p');
+  const conta = () => { const falta = sel.jogos - tem; t.textContent = `Escolha mais ${falta} jogo${falta > 1 ? "s" : ""}: ${marc.size} de ${falta}`; pg.disabled = marc.size !== falta; pg.textContent = `Pagar ${brl(sel.preco)}`; };
+  const sai = () => { sel = null; marc.clear(); esc.hidden = true; app.querySelectorAll('.tranca').forEach((b) => b.classList.remove('marc', 'pode')); };
+  box.querySelectorAll('.of').forEach((b) => (b.onclick = () => {
+    const x = uteis.find((y) => y.id === b.dataset.p);
+    if (!x.jogos) return pix({ pacote: x.id, titulo: `Todos os jogos de ${C.crianca}` });
+    sel = x; marc.clear(); esc.hidden = false; app.querySelectorAll('.tranca').forEach((c) => c.classList.add('pode')); conta();
+    document.getElementById('outros').scrollIntoView({ behavior: 'smooth' });
+  }));
+  app.querySelectorAll('.tranca').forEach((b) => (b.onclick = () => {
+    if (!sel) { document.getElementById('ofertas').scrollIntoView({ behavior: 'smooth', block: 'center' }); box.classList.remove('pisca'); void box.offsetWidth; box.classList.add('pisca'); return; }
+    const j = b.dataset.t, falta = sel.jogos - tem;
+    if (marc.has(j)) marc.delete(j); else if (marc.size < falta) marc.add(j);
+    b.classList.toggle('marc', marc.has(j)); conta();
+  }));
+  document.getElementById('esc-x').onclick = sai;
+  pg.onclick = () => pix({ pacote: sel.id, escolha: [...marc], titulo: `${sel.nome} de ${C.crianca}` });
 }
 
 function trancados() { return Object.keys(JOGO).filter((j) => !C.jogos.includes(j)); }

@@ -38,3 +38,21 @@
 .mais h2 { font-size: 26px; } .mais p { margin: 4px 0 0; color: #eef0ff; }
 .card.tranca { cursor: pointer; opacity: .78; filter: grayscale(.35); }
 .card.tranca small { color: var(--grape); font-weight: 800; }
+
+.ofs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; flex: 1 1 100%; }
+.of { position: relative; background: #fff; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 16px; padding: 14px 10px 10px; font: inherit; cursor: pointer; display: grid; gap: 2px; box-shadow: 0 4px 0 var(--ink); }
+.of:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.of span { font-weight: 800; font-size: 16px; } .of b { font: 800 26px var(--display); }
+.of.dest { background: var(--sun); }
+.of i { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--coral); color: #fff; font-style: normal; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.mais .ver { background: #fff; color: var(--ink); }
+.ofs.pisca { animation: pisca .6s 2; } @keyframes pisca { 50% { transform: scale(1.04); } }
+.esc { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); max-width: 760px; margin-inline: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--card); border: 2.5px solid var(--ink); border-radius: 18px; padding: 12px 14px; margin-top: 14px; box-shadow: 0 6px 0 var(--ink); font-weight: 800; }
+.esc span { flex: 1 1 160px; font-size: 17px; } .esc button[disabled] { opacity: .5; cursor: not-allowed; }
+.card.tranca.pode { opacity: 1; filter: none; border-style: dashed; }
+.card.tranca.marc { opacity: 1; filter: none; border: 3px solid var(--mint); box-shadow: 0 5px 0 var(--mint); }
+.card.tranca.marc small { font-size: 0; } .card.tranca.marc small::before { content: '✅ Escolhido'; font-size: 14px; color: #0f8f6b; }
+.of.dest:nth-child(odd):last-child { grid-column: 1 / -1; }
+.hub { padding-bottom: 110px; }
+
+.card .cap { position: relative; overflow: hidden; } .card .cap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
