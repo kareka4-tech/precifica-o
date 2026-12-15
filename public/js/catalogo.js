@@ -29,3 +29,8 @@ Object.assign(globalThis.CAPA, {
   ingles: { e: '🇺🇸', c: 'linear-gradient(135deg,#c9ecff,#ffe7a6)' },
   baloes: { e: '🎈', c: 'linear-gradient(135deg,#ffd6e6,#ffe7a6)' },
 });
+// pacote sugerido pela idade: primeiro os que cabem na idade (os mais próximos dela), depois os da idade seguinte
+globalThis.SUGERE = (jogos, idade, n, fora = []) => { const a = idade || 6; return jogos
+  .filter((j) => j.pronto !== false && !fora.includes(j.id))
+  .map((j, i) => { const m = parseInt(j.idade); return { id: j.id, d: m <= a ? Math.abs(a - m - 1) : 100 + m - a, i }; })
+  .sort((x, y) => x.d - y.d || x.i - y.i).slice(0, n).map((x) => x.id); };

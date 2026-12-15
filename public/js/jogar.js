@@ -55,8 +55,8 @@ async function inicia() {
     C = { codigo: 'demo', crianca: 'Bia', idade, sexo: new URLSearchParams(location.search).get('sexo') || 'menina', familia: [{ quem: 'Mamãe', nome: 'Ana' }, { quem: 'Papai', nome: 'João' }], jogos: [chave].filter((j) => JOGO[j]), progresso: {} };
     if (!C.jogos.length) C.jogos = ['garrafinhas'];
     // trava do teste: no máximo 3 jogos diferentes por aparelho; depois, só criando o grátis
-    const vistos = ler('mj:testes', []);
-    if (!vistos.includes(C.jogos[0]) && vistos.length >= 3) return parede();
+    const vistos = ler('mj:testes', []), livre = new URLSearchParams(location.search).get('de');
+    if (!livre && !vistos.includes(C.jogos[0]) && vistos.length >= 3) return parede();
     if (!vistos.includes(C.jogos[0])) guardar('mj:testes', [...vistos, C.jogos[0]]);
   } else {
     const r = await fetch(`/api/jogo?c=${encodeURIComponent(chave || '')}`);
@@ -95,16 +95,19 @@ function hub() {
     <div class="hub-top"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>${!demo ? `<a class="btn sm" href="/meus?c=${encodeURIComponent(C.codigo)}">✏️ Editar</a>` : ''}${demo ? `<span class="teste">Versão de teste · <label>idade <select id="id">${[...Array(13)].map((_, i) => `<option ${i + 2 === C.idade ? 'selected' : ''}>${i + 2}</option>`).join('')}</select></label></span>` : ''}</div>
     <h1 style="margin-top:16px">Oi, <span>${esc(C.crianca)}</span>! 👋</h1>
     <div class="recado">${esc(RECADOS[0](p, C.crianca))}</div>
+    ${!demo && /^p\d/.test(C.pacote || '') ? `<div class="troca"><span>${C.trocaEm && new Date(C.trocaEm) > new Date() ? `🔄 Próxima troca de jogos liberada em ${new Date(C.trocaEm).toLocaleDateString('pt-BR')}` : '🔄 Você pode trocar seus jogos 1 vez por mês.'}</span>${C.trocaEm && new Date(C.trocaEm) > new Date() ? '' : '<button class="btn sm" id="trocar">Trocar jogos</button>'}</div>` : ''}
     <div class="cards">${C.jogos.filter((j) => JOGO[j]).map((j) => `<button class="card" data-j="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}<img src="/capas/${j}.webp" alt="" loading="lazy" onerror="this.remove()"></div><b>${JOGO[j].nome} ${demo ? '' : 'da ' + esc(C.crianca)}</b><small>Fase ${fase(j)}</small></button>`).join('')}</div>
     ${!demo && trancados().length ? `<div class="mais" id="ofertas"><div><h2>Mais ${trancados().length} jogos esperando por ${esc(C.crianca)} 🔒</h2><p>Escolha um pacote. Libera na hora, no mesmo link, por 6 meses.</p></div>
       <div class="ofs" id="ofs"><small>Carregando preços…</small></div>
       <a class="btn sm ver" href="#outros">👀 Ver os outros jogos</a></div>
     <div class="esc" id="esc" hidden><span id="esc-t"></span><button class="btn sm" id="esc-x">Cancelar</button><button class="btn cor" id="esc-p" disabled>Pagar</button></div>
     <h2 id="outros" style="margin-top:22px">Outros jogos</h2>
-    <div class="cards">${trancados().map((j) => `<button class="card tranca" data-t="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}<img src="/capas/${j}.webp" alt="" loading="lazy" onerror="this.remove()"></div><b>${JOGO[j].nome}</b><small>🔒 Toque para liberar</small></button>`).join('')}</div>` : ''}
+    <div class="cards">${trancados().map((j) => `<button class="card tranca" data-t="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}<img src="/capas/${j}.webp" alt="" loading="lazy" onerror="this.remove()"></div><b>${JOGO[j].nome}</b><small>🔒 Toque para liberar</small><a class="tst" href="/testar/${j}?de=${encodeURIComponent(C.codigo)}&idade=${C.idade}&sexo=${C.sexo || 'menina'}">▶ Testar</a></button>`).join('')}</div>` : ''}
     ${demo ? '<p style="margin-top:24px"><a class="btn cor" href="/criar?jogo=' + esc(C.jogos[0]) + '">Criar com o nome do meu filho</a></p>' : ''}
   </main>`;
-  app.querySelectorAll('.card[data-j]').forEach((b) => (b.onclick = () => jogar(b.dataset.j)));
+  app.querySelectorAll('.card[data-j]').forEach((b) => (b.onclick = () => (troca ? marcaTroca(b, 'sai') : jogar(b.dataset.j))));
+  app.querySelectorAll('.tst').forEach((a) => a.addEventListener('click', (e) => e.stopPropagation()));
+  document.getElementById('trocar')?.addEventListener('click', iniciaTroca);
   if (!demo && trancados().length) ofertas();
   const s = document.getElementById('id'); if (s) s.onchange = () => { location.search = `?idade=${s.value}`; };
 }
@@ -114,7 +117,7 @@ async function ofertas() {
   const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const pix = (o) => import('/js/pix.js').then((m) => m.pagarPix({ codigo: C.codigo, onPago: () => location.reload(), ...o }));
   let pk = [];
-  try { pk = (await (await fetch('/api/catalogo')).json()).preco.pacotes; } catch { pk = [{ id: 'todos', nome: 'Todos os jogos', preco: 9.9, dest: true }]; }
+  try { const cat = await (await fetch('/api/catalogo')).json(); pk = cat.preco.pacotes; CAT_J = cat.jogos; } catch { pk = [{ id: 'todos', nome: 'Todos os jogos', preco: 9.9, dest: true }]; }
   const tem = C.jogos.length, total = tem + trancados().length;
   const uteis = pk.filter((x) => !x.jogos || (x.jogos > tem && x.jogos < total));
   const box = document.getElementById('ofs');
@@ -126,10 +129,14 @@ async function ofertas() {
   box.querySelectorAll('.of').forEach((b) => (b.onclick = () => {
     const x = uteis.find((y) => y.id === b.dataset.p);
     if (!x.jogos) return pix({ pacote: x.id, titulo: `Todos os jogos de ${C.crianca}` });
-    sel = x; marc.clear(); esc.hidden = false; app.querySelectorAll('.tranca').forEach((c) => c.classList.add('pode')); conta();
+    sel = x; marc.clear(); esc.hidden = false;
+    const sug = SUGERE(CAT_J, C.idade, x.jogos - tem, C.jogos); sug.forEach((j) => marc.add(j));
+    app.querySelectorAll('.tranca').forEach((c) => { c.classList.add('pode'); c.classList.toggle('marc', marc.has(c.dataset.t)); }); conta();
+    t.textContent = `Sugestão para ${C.idade} anos já marcada. Toque para trocar. ` + t.textContent;
     document.getElementById('outros').scrollIntoView({ behavior: 'smooth' });
   }));
   app.querySelectorAll('.tranca').forEach((b) => (b.onclick = () => {
+    if (troca) return marcaTroca(b, 'entra');
     if (!sel) { document.getElementById('ofertas').scrollIntoView({ behavior: 'smooth', block: 'center' }); box.classList.remove('pisca'); void box.offsetWidth; box.classList.add('pisca'); return; }
     const j = b.dataset.t, falta = sel.jogos - tem;
     if (marc.has(j)) marc.delete(j); else if (marc.size < falta) marc.add(j);
@@ -137,6 +144,35 @@ async function ofertas() {
   }));
   document.getElementById('esc-x').onclick = sai;
   pg.onclick = () => pix({ pacote: sel.id, escolha: [...marc], titulo: `${sel.nome} de ${C.crianca}` });
+}
+
+// troca de jogos (pacote 5 ou 10): 1 vez por mês
+let troca = null, CAT_J = [];
+function iniciaTroca() {
+  troca = { sai: new Set(), entra: new Set() };
+  const esc = document.getElementById('esc'); esc.hidden = false;
+  document.getElementById('esc-x').onclick = () => { troca = null; hub(); };
+  document.getElementById('esc-p').onclick = confirmaTroca;
+  app.querySelectorAll('.card[data-j], .tranca').forEach((c) => c.classList.add('pode'));
+  contaTroca(); document.getElementById('esc').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function marcaTroca(b, lado) {
+  const j = b.dataset.j || b.dataset.t, s = troca[lado];
+  if (s.has(j)) s.delete(j); else s.add(j);
+  b.classList.toggle(lado === 'sai' ? 'sai' : 'marc', s.has(j)); contaTroca();
+}
+function contaTroca() {
+  const a = troca.sai.size, b = troca.entra.size, pg = document.getElementById('esc-p');
+  document.getElementById('esc-t').textContent = `Toque nos seus jogos que vão sair (${a}) e nos novos que vão entrar (${b}).`;
+  pg.disabled = !a || a !== b; pg.textContent = 'Confirmar troca';
+}
+async function confirmaTroca() {
+  const pg = document.getElementById('esc-p'); pg.disabled = true; pg.textContent = 'Trocando…';
+  try {
+    const r = await fetch(`/api/jogo?c=${encodeURIComponent(C.codigo)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ a: 'trocar', tira: [...troca.sai], poe: [...troca.entra] }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.erro || 'Não consegui trocar agora.');
+    C.jogos = d.jogos; C.trocaEm = new Date(Date.now() + 30 * 864e5).toISOString(); troca = null; hub();
+  } catch (e) { document.getElementById('esc-t').textContent = e.message; pg.disabled = false; pg.textContent = 'Confirmar troca'; }
 }
 
 function trancados() { return Object.keys(JOGO).filter((j) => !C.jogos.includes(j)); }

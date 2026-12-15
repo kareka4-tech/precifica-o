@@ -29,6 +29,7 @@ export default async function handler(req, res) {
     const jogos = [...new Set((Array.isArray(b.jogos) ? b.jogos : []).map(String))].filter((j) => ok.has(j)).slice(0, gratis ? 1 : 20);
     const familia = (Array.isArray(b.familia) ? b.familia : []).map((f) => ({ quem: limpa(f?.quem, 20), nome: limpa(f?.nome, 24) })).filter((f) => f.nome).slice(0, 10);
     const responsavel = limpa(b.responsavel, 60), whats = soNum(b.whats), email = limpa(b.email, 80).toLowerCase(), senha = String(b.senha || ""), pacote = limpa(b.pacote, 10);
+    const pkT = PRECO.pacotes.find((x) => x.id === pacote)?.jogos; if (!gratis && pkT && jogos.length > pkT) jogos.length = pkT;
     const falta = [];
     if (!crianca) falta.push("o nome da criança");
     if (!Number(b.idade)) falta.push("a idade");

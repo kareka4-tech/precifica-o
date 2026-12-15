@@ -56,3 +56,8 @@
 .hub { padding-bottom: 110px; }
 
 .card .cap { position: relative; overflow: hidden; } .card .cap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.card .tst { justify-self: start; font-weight: 800; font-size: 14px; color: var(--grape); text-decoration: none; border: 2px solid var(--grape); border-radius: 99px; padding: 4px 12px; background: #fff; }
+.card.sai { opacity: 1; border: 3px solid var(--coral); box-shadow: 0 5px 0 var(--coral); }
+.card.sai small { font-size: 0; } .card.sai small::before { content: '↩ Vai sair'; font-size: 14px; color: var(--coral); }
+.troca { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--card); border: 2px dashed var(--line); border-radius: 16px; padding: 10px 14px; margin: 12px 0; font-weight: 800; }

@@ -209,3 +209,7 @@ input, select { width: 100%; font: 600 17px var(--body); padding: 12px 14px; bor
   .fixo a { flex: 1; text-align: center; text-decoration: none; padding: 15px 6px; border-radius: 16px; font: 400 19px var(--display); background: var(--lime); color: #14300a; box-shadow: 0 6px 0 #4f9a0e, 0 12px 30px #1d235040; white-space: nowrap; }
   .fixo a.p { background: var(--sun); color: var(--ink); box-shadow: 0 6px 0 #c98f00, 0 12px 30px #1d235040; }
 }
+
+.sug { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fff7d6; border: 2px solid var(--sun); border-radius: 16px; padding: 12px 14px; font-weight: 800; }
+.sug span { flex: 1 1 220px; }
+.esc .tst { font-weight: 800; color: var(--grape); text-decoration: none; border: 1.5px solid var(--grape); border-radius: 99px; padding: 1px 8px; white-space: nowrap; }

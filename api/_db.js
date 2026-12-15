@@ -24,6 +24,7 @@ export function prepara() {
     await sql`alter table mj_pedidos add column if not exists conta_id int`;
     await sql`alter table mj_pedidos add column if not exists pacote text`;
     await sql`alter table mj_pedidos add column if not exists sexo text`;
+    await sql`alter table mj_pedidos add column if not exists trocado_em timestamptz`; // última troca de jogos (1 por mês)
     await sql`alter table mj_pedidos add column if not exists quer text`; // pacote que o responsável pediu para liberar (upgrade)
     await sql`create unique index if not exists mj_contas_email on mj_contas (lower(email)) where email is not null`;
     await sql`create table if not exists mj_chamados (id serial primary key, conta_id int, contato text, tipo text not null default 'ajuda', texto text not null, resposta text, status text not null default 'aberto', criado_em timestamptz not null default now(), respondido_em timestamptz)`;
