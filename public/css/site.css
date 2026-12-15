@@ -128,3 +128,17 @@ input, select { width: 100%; font: 600 17px var(--body); padding: 12px 14px; bor
 .pix-qr { width: 220px; height: 220px; margin: 0 auto; image-rendering: pixelated; border-radius: 12px; border: 6px solid #fff; box-shadow: 0 0 0 2px var(--line); }
 .pix-cc { width: 100%; height: 70px; font: 600 12px monospace; border: 2px solid var(--line); border-radius: 12px; padding: 8px; resize: none; background: var(--bg); color: var(--ink); }
 .pix-st { color: var(--mut); font-weight: 700; margin: 0; }
+/* celular: cabeçalho numa linha só e chamada mais enxuta */
+@media (max-width: 560px) {
+  .nav { padding-block: 12px; }
+  .logo { font-size: 19px; gap: 8px; }
+  .logo i { width: 34px; height: 34px; font-size: 18px; border-radius: 10px; }
+  .nav .cta { gap: 6px; flex-wrap: nowrap; }
+  .nav .btn.sm { padding: 7px 11px; font-size: 14px; }
+  .hero { padding-block: 10px 36px; gap: 26px; }
+  .hero h1 { font-size: 40px; }
+  .hero p { font-size: 17.5px; margin: 14px 0 20px; }
+  .hero .cta .btn { width: 100%; }
+  .chip { font-size: 13px; padding: 5px 10px; }
+}
+@media (max-width: 380px) { .logo span, .logo { font-size: 17px; } .nav a.btn.sm:first-child { display: none; } }
