@@ -12,5 +12,5 @@
 </head><body>
 <div id="app"><p class="wrap" style="padding-top:40px">Abrindo o jogo…</p></div>
 <script type="module" src="/js/jogar.js"></script>
-<script>try { navigator.serviceWorker?.register("/sw.js"); } catch {}</script>
+<script>try { const sw = navigator.serviceWorker; if (sw) { const tinha = !!sw.controller; let foi = false; sw.addEventListener("controllerchange", () => { if (tinha && !foi) { foi = true; location.reload(); } }); sw.register("/sw.js"); } } catch {}</script>
 </body></html>
