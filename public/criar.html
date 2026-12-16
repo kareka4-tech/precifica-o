@@ -78,7 +78,7 @@ function soma() {
     $('#sug-t').textContent = n < lim ? `Escolha ${lim} jogos: ${n} de ${lim}. Toque em "testar" para ver antes.` : `Pronto: ${lim} de ${lim} jogos escolhidos. Para trocar, desmarque um.`;
   }
   document.querySelectorAll('#esc label').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
-  $('#tot').textContent = GRATIS ? '1 jogo · Grátis · 6 meses' : lim && n < lim ? (lim - n > 1 ? `Faltam ${lim - n} jogos` : "Falta 1 jogo") : n ? `${n} jogo${n > 1 ? 's' : ''} · ${brl(valor(n))} · 6 meses` : 'Escolha os jogos';
+  $('#tot').textContent = GRATIS ? '1 jogo · Grátis · 1 ano' : lim && n < lim ? (lim - n > 1 ? `Faltam ${lim - n} jogos` : "Falta 1 jogo") : n ? `${n} jogo${n > 1 ? 's' : ''} · ${brl(valor(n))} · 1 ano` : 'Escolha os jogos';
   $('#ir').textContent = GRATIS ? 'Criar meu jogo grátis' : 'Pagar com Pix';
 }
 (async () => {

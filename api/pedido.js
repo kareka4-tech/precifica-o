@@ -55,7 +55,7 @@ export default async function handler(req, res) {
     let codigo = "";
     for (let i = 0; i < 5 && !codigo; i++) {
       const c = `${slug(crianca)}-${cod()}`;
-      const r = await sql`insert into mj_pedidos (codigo, crianca, idade, sexo, familia, jogos, responsavel, whats, valor, conta_id, pacote, status, pago_em, valido_ate) values (${c}, ${crianca}, ${idade}, ${sexo}, ${JSON.stringify(familia)}::jsonb, ${JSON.stringify(jogos)}::jsonb, ${responsavel}, ${whats}, ${valor}, ${conta.id}, ${gratis ? 'gratis' : pacote || null}, ${gratis ? 'pago' : 'aguardando'}, ${gratis ? new Date() : null}, ${gratis ? new Date(Date.now() + 182 * 864e5) : null}) on conflict do nothing returning codigo`;
+      const r = await sql`insert into mj_pedidos (codigo, crianca, idade, sexo, familia, jogos, responsavel, whats, valor, conta_id, pacote, status, pago_em, valido_ate) values (${c}, ${crianca}, ${idade}, ${sexo}, ${JSON.stringify(familia)}::jsonb, ${JSON.stringify(jogos)}::jsonb, ${responsavel}, ${whats}, ${valor}, ${conta.id}, ${gratis ? 'gratis' : pacote || null}, ${gratis ? 'pago' : 'aguardando'}, ${gratis ? new Date() : null}, ${gratis ? new Date(Date.now() + 365 * 864e5) : null}) on conflict do nothing returning codigo`;
       if (r.length) codigo = c;
     }
     if (!codigo) return json(res, 500, { erro: "Não consegui criar agora. Tente de novo." });

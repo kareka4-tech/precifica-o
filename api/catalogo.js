@@ -22,8 +22,8 @@ export const JOGOS = [
   { id: "corrida", nome: "Corrida Infinita", idade: "5+", aprende: "Reflexo e números", desc: "Corra, pule e pegue as estrelas certas sem parar.", pronto: true },
   { id: "ingles", nome: "Inglês Divertido", idade: "4+", aprende: "Inglês: cores, números, animais", desc: "Aprenda as primeiras palavras em inglês ouvindo e tocando.", pronto: true },
 ];
-// Preços (dono, 15/12/2026): todos os jogos R$ 9,90; pacotes menores mais baratos. Validade: 6 meses.
-export const MESES = 6;
+// Preços (dono, 15/12/2026): todos os jogos R$ 9,90; pacotes menores mais baratos. Validade: 1 ano (16/12/2026).
+export const MESES = 12;
 export const PRECO = { avulso: 1.99, pacotes: [
   { id: "p5", nome: "Pacote 5 jogos", jogos: 5, preco: 4.9 },
   { id: "p10", nome: "Pacote 10 jogos", jogos: 10, preco: 6.9 },

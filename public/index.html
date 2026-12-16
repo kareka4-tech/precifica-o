@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meu Jogo Favorito — jogos educativos com o nome do seu filho</title>
-<meta name="description" content="Jogos educativos de verdade, com o nome do seu filho e da família. Cores, letras, números, memória e raciocínio, sem anúncios e sem vídeos sem fim. Um link só dele, por 6 meses.">
+<meta name="description" content="Jogos educativos de verdade, com o nome do seu filho e da família. Cores, letras, números, memória e raciocínio, sem anúncios e sem vídeos sem fim. Um link só dele, por 1 ano.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
@@ -23,7 +23,7 @@
         <a class="btn sol" href="#precos">🛒 Comprar pacote de jogos</a>
         <a class="btn" href="#jogos">👀 Ver os 21 jogos</a>
       </div>
-      <div class="chips"><span class="chip">🚫 Sem anúncios</span><span class="chip">🔒 Sem chat com estranhos</span><span class="chip">📱 Celular, tablet ou PC</span><span class="chip">🗓️ 6 meses de acesso</span></div>
+      <div class="chips"><span class="chip">🚫 Sem anúncios</span><span class="chip">🔒 Sem chat com estranhos</span><span class="chip">📱 Celular, tablet ou PC</span><span class="chip">🗓️ 1 ano de acesso</span></div>
     </div>
     <div class="tela" aria-hidden="true">
       <div class="hud"><span>FASE <b>7</b></span><span>⭐⭐⭐</span></div>
@@ -98,14 +98,14 @@
     <div class="garantia">
       <div class="ic">🔐</div>
       <div><h2>Você nunca perde o jogo</h2>
-      <p>O link vale por 6 meses. Trocou de celular ou perdeu o link? Entre em <b>Meus jogos</b> com o seu WhatsApp ou e-mail e a senha, e copie de novo. A fase em que ele parou fica salva.</p>
+      <p>O link vale por 1 ano. Trocou de celular ou perdeu o link? Entre em <b>Meus jogos</b> com o seu WhatsApp ou e-mail e a senha, e copie de novo. A fase em que ele parou fica salva.</p>
       <p style="margin-top:14px"><a class="btn sm sol" href="/meus">Abrir Meus jogos</a></p></div>
     </div>
   </section>
 
   <section class="wrap sec" id="precos">
     <h2>Escolha o pacote</h2>
-    <p class="sub">Todos os jogos por menos de R&#36; 10. Pagamento único por Pix, sem mensalidade, vale por 6 meses. Depois dá para adicionar mais jogos no mesmo link.</p>
+    <p class="sub">Todos os jogos por menos de R&#36; 10. Pagamento único por Pix, sem mensalidade, vale por 1 ano. Depois dá para adicionar mais jogos no mesmo link.</p>
     <div class="precos" id="precos-l"></div>
   </section>
 
@@ -153,7 +153,7 @@
   const f = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   document.getElementById('precos-l').innerHTML = d.preco.pacotes.map((x) => `
     <div class="preco ${x.dest ? 'dest' : ''}">${x.dest ? '<span class="tag">Mais escolhido</span>' : ''}<small>${x.nome}</small><b>${f(x.preco)}</b>
-      <ul><li>${x.jogos ? x.jogos + ' jogos à escolha' : 'Todos os jogos'}</li><li>${x.jogos ? f(x.preco / x.jogos) + ' por jogo' : 'Inclui os jogos novos que chegarem'}</li><li>6 meses de acesso</li></ul>
+      <ul><li>${x.jogos ? x.jogos + ' jogos à escolha' : 'Todos os jogos'}</li><li>${x.jogos ? f(x.preco / x.jogos) + ' por jogo' : 'Inclui os jogos novos que chegarem'}</li><li>1 ano de acesso</li></ul>
       <a class="btn sm ${x.dest ? 'cor' : ''}" href="/criar?pacote=${x.id}">Escolher</a></div>`).join('');
   document.getElementById('ofs-topo').innerHTML = `<a class="of gr" href="/criar"><span>1 jogo</span><b>Grátis</b><small>Criar agora</small></a>` + d.preco.pacotes.map((x) => `<a class="of ${x.dest ? 'dest' : ''}" href="/criar?pacote=${x.id}">${x.dest ? '<i>Mais escolhido</i>' : ''}<span>${x.jogos ? x.jogos + ' jogos' : 'Todos os ' + prontos.length}</span><b>${f(x.preco)}</b><small>Comprar</small></a>`).join('');
 })();

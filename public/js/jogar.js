@@ -84,7 +84,7 @@ function fim(d) {
   app.innerHTML = `<main class="wrap fim"><a class="logo" href="/"><i>🎮</i>Meu Jogo Favorito</a>
     <h1 style="font-size:34px">${venc ? `O jogo ${d.crianca ? 'de ' + esc(d.crianca) + ' ' : ''}venceu` : 'Ops!'}</h1>
     <p>${esc(d.erro || 'Não consegui abrir este jogo.')}</p>
-    ${venc ? '<button class="btn cor" id="ren">Renovar por mais 6 meses</button>' : '<a class="btn" href="/">Ir para o site</a>'}</main>`;
+    ${venc ? '<button class="btn cor" id="ren">Renovar por mais 1 ano</button>' : '<a class="btn" href="/">Ir para o site</a>'}</main>`;
   const r = document.getElementById('ren');
   if (r) r.onclick = async () => (await import('/js/pix.js')).pagarPix({ codigo: chave, renovar: true, titulo: 'Renovar o jogo', onPago: () => location.reload() });
 }
@@ -97,7 +97,7 @@ function hub() {
     <div class="recado">${esc(RECADOS[0](p, C.crianca))}</div>
     ${!demo && /^p\d/.test(C.pacote || '') ? `<div class="troca"><span>${C.trocaEm && new Date(C.trocaEm) > new Date() ? `🔄 Próxima troca de jogos liberada em ${new Date(C.trocaEm).toLocaleDateString('pt-BR')}` : '🔄 Você pode trocar seus jogos 1 vez por mês.'}</span>${C.trocaEm && new Date(C.trocaEm) > new Date() ? '' : '<button class="btn sm" id="trocar">Trocar jogos</button>'}</div>` : ''}
     <div class="cards">${C.jogos.filter((j) => JOGO[j]).map((j) => `<button class="card" data-j="${j}"><div class="cap" style="background:${CAPA[j]?.c}">${CAPA[j]?.e}<img src="/capas/${j}.webp" alt="" loading="lazy" onerror="this.remove()"></div><b>${JOGO[j].nome} ${demo ? '' : 'da ' + esc(C.crianca)}</b><small>Fase ${fase(j)}</small></button>`).join('')}</div>
-    ${!demo && trancados().length ? `<div class="mais" id="ofertas"><div><h2>Mais ${trancados().length} jogos esperando por ${esc(C.crianca)} 🔒</h2><p>Escolha um pacote. Libera na hora, no mesmo link, por 6 meses.</p></div>
+    ${!demo && trancados().length ? `<div class="mais" id="ofertas"><div><h2>Mais ${trancados().length} jogos esperando por ${esc(C.crianca)} 🔒</h2><p>Escolha um pacote. Libera na hora, no mesmo link, por 1 ano.</p></div>
       <div class="ofs" id="ofs"><small>Carregando preços…</small></div>
       <a class="btn sm ver" href="#outros">👀 Ver os outros jogos</a></div>
     <div class="esc" id="esc" hidden><span id="esc-t"></span><button class="btn sm" id="esc-x">Cancelar</button><button class="btn cor" id="esc-p" disabled>Pagar</button></div>

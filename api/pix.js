@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     if (!p) return json(res, 404, { erro: "Jogo não encontrado." });
     let tipo = "compra", pacote = p.pacote, valor = Number(p.valor), desc = `Jogos da ${p.crianca} - Meu Jogo Favorito`;
     if (b.pacote) { const pk = PRECO.pacotes.find((x) => x.id === b.pacote); if (!pk) return json(res, 400, { erro: "Escolha o pacote." }); tipo = "pacote"; pacote = pk.id; valor = pk.preco; desc = `${pk.nome} - ${p.crianca}`; }
-    else if (b.renovar) { const pk = PRECO.pacotes.find((x) => x.id === p.pacote) || PRECO.pacotes.find((x) => !x.jogos); tipo = "renova"; pacote = pk.id; valor = pk.preco; desc = `Renovação 6 meses - ${p.crianca}`; }
+    else if (b.renovar) { const pk = PRECO.pacotes.find((x) => x.id === p.pacote) || PRECO.pacotes.find((x) => !x.jogos); tipo = "renova"; pacote = pk.id; valor = pk.preco; desc = `Renovação 1 ano - ${p.crianca}`; }
     else if (p.status === "pago") return json(res, 400, { erro: "Este jogo já está pago." });
     const escolha = Array.isArray(b.escolha) ? [...new Set(b.escolha.map(String))].slice(0, 30) : [];
     if (!(valor > 0)) return json(res, 400, { erro: "Valor inválido." });

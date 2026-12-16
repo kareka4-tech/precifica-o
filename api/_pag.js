@@ -24,14 +24,14 @@ export async function aplica(pagId) {
   const [g] = await sql`update mj_pagamentos set status = 'aprovado', pago_em = now() where id = ${String(pagId)} and status <> 'aprovado' returning codigo, tipo, pacote, valor, escolha`;
   if (!g) return false;
   if (g.tipo === "compra") {
-    await sql`update mj_pedidos set status = 'pago', pago_em = now(), valido_ate = now() + interval '6 months' where codigo = ${g.codigo}`;
+    await sql`update mj_pedidos set status = 'pago', pago_em = now(), valido_ate = now() + interval '12 months' where codigo = ${g.codigo}`;
   } else if (g.tipo === "pacote") {
     const [p] = await sql`select jogos from mj_pedidos where codigo = ${g.codigo}`;
     const pk = PRECO.pacotes.find((x) => x.id === g.pacote), prontos = JOGOS.filter((j) => j.pronto).map((j) => j.id);
     const jogos = !pk || !pk.jogos ? prontos : [...new Set([...(p?.jogos || []), ...(g.escolha || []).filter((j) => prontos.includes(j)), ...prontos])].slice(0, pk.jogos);
-    await sql`update mj_pedidos set jogos = ${JSON.stringify(jogos)}::jsonb, pacote = ${g.pacote}, valor = valor + ${g.valor}, quer = null, status = 'pago', pago_em = now(), valido_ate = greatest(coalesce(valido_ate, now()), now()) + interval '6 months' where codigo = ${g.codigo}`;
+    await sql`update mj_pedidos set jogos = ${JSON.stringify(jogos)}::jsonb, pacote = ${g.pacote}, valor = valor + ${g.valor}, quer = null, status = 'pago', pago_em = now(), valido_ate = greatest(coalesce(valido_ate, now()), now()) + interval '12 months' where codigo = ${g.codigo}`;
   } else if (g.tipo === "renova") {
-    await sql`update mj_pedidos set status = 'pago', valor = valor + ${g.valor}, valido_ate = greatest(coalesce(valido_ate, now()), now()) + interval '6 months' where codigo = ${g.codigo}`;
+    await sql`update mj_pedidos set status = 'pago', valor = valor + ${g.valor}, valido_ate = greatest(coalesce(valido_ate, now()), now()) + interval '12 months' where codigo = ${g.codigo}`;
   }
   return true;
 }

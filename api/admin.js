@@ -21,14 +21,14 @@ export default async function handler(req, res) {
     await prepara();
     const b = req.method === "POST" ? await corpo(req) : {};
     const c = limpa(b.codigo, 40);
-    if (b.a === "pacote" && c) { // pagou o pacote pedido: libera todos os jogos prontos (ou os do pacote) e renova 6 meses
+    if (b.a === "pacote" && c) { // pagou o pacote pedido: libera todos os jogos prontos (ou os do pacote) e renova 1 ano
       const { JOGOS, PRECO } = await import("./catalogo.js");
       const [p] = await sql`select quer, jogos from mj_pedidos where codigo = ${c}`;
       const pk = PRECO.pacotes.find((x) => x.id === p?.quer), prontos = JOGOS.filter((j) => j.pronto).map((j) => j.id);
       const jogos = !pk || !pk.jogos ? prontos : [...new Set([...(p.jogos || []), ...prontos])].slice(0, pk.jogos);
-      await sql`update mj_pedidos set jogos = ${JSON.stringify(jogos)}::jsonb, pacote = ${pk?.id || 'todos'}, valor = valor + ${pk?.preco || 0}, quer = null, status = 'pago', pago_em = now(), valido_ate = now() + interval '6 months' where codigo = ${c}`;
+      await sql`update mj_pedidos set jogos = ${JSON.stringify(jogos)}::jsonb, pacote = ${pk?.id || 'todos'}, valor = valor + ${pk?.preco || 0}, quer = null, status = 'pago', pago_em = now(), valido_ate = now() + interval '12 months' where codigo = ${c}`;
     }
-    if (b.a === "liberar" && c) await sql`update mj_pedidos set status = 'pago', pago_em = coalesce(pago_em, now()), valido_ate = coalesce(valido_ate, now() + interval '6 months') where codigo = ${c}`;
+    if (b.a === "liberar" && c) await sql`update mj_pedidos set status = 'pago', pago_em = coalesce(pago_em, now()), valido_ate = coalesce(valido_ate, now() + interval '12 months') where codigo = ${c}`;
     else if (b.a === "dias" && c) { const d = Math.max(1, Math.min(730, Number(b.dias) || 30)); await sql`update mj_pedidos set status = 'pago', valido_ate = greatest(coalesce(valido_ate, now()), now()) + make_interval(days => ${d}) where codigo = ${c}`; }
     else if (b.a === "bloquear" && c) await sql`update mj_pedidos set status = 'bloqueado' where codigo = ${c}`;
     else if (b.a === "desbloquear" && c) await sql`update mj_pedidos set status = 'pago' where codigo = ${c}`;
