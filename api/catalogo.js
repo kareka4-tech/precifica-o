@@ -20,19 +20,21 @@ export const JOGOS = [
   { id: "cobrinha", nome: "Cobrinha", idade: "7+", aprende: "Reflexo", desc: "Coma as frutas e cresça sem bater.", pronto: true },
   { id: "frutas2048", nome: "2048 de Frutas", idade: "8+", aprende: "Matemática", desc: "Junte frutas iguais até a fruta dourada.", pronto: true },
   { id: "corrida", nome: "Corrida Infinita", idade: "5+", aprende: "Reflexo e números", desc: "Corra, pule e pegue as estrelas certas sem parar.", pronto: true },
+  { id: "pista", nome: "Corrida na Pista", idade: "4+", aprende: "Reflexo e lateralidade", desc: "Escolha quem corre (você, a mamãe, o papai...), desvie para a esquerda e a direita e pule os obstáculos. Muitas fases!", pronto: true },
   { id: "ingles", nome: "Inglês Divertido", idade: "4+", aprende: "Inglês: cores, números, animais", desc: "Aprenda as primeiras palavras em inglês ouvindo e tocando.", pronto: true },
 ];
-// Preços (dono, 15/12/2026): todos os jogos R$ 9,90; pacotes menores mais baratos. Validade: 1 ano (16/12/2026).
+// Preços (dono, 17/12/2026): grátis (1 jogo), pacote baratinho de 5 jogos e todos os jogos com atualizações. Validade: 1 ano.
+// p10 saiu da vitrine (oculto) e fica só para quem já tinha comprado.
 export const MESES = 12;
-export const PRECO = { avulso: 1.99, pacotes: [
-  { id: "p5", nome: "Pacote 5 jogos", jogos: 5, preco: 4.9 },
-  { id: "p10", nome: "Pacote 10 jogos", jogos: 10, preco: 6.9 },
-  { id: "todos", nome: "Todos os jogos", jogos: 0, preco: 9.9, dest: true },
+export const PRECO = { avulso: 0.99, pacotes: [
+  { id: "p5", nome: "Pacote 5 jogos", jogos: 5, preco: 2.9, sub: "você escolhe os 5 jogos" },
+  { id: "p10", nome: "Pacote 10 jogos", jogos: 10, preco: 3.9, oculto: true },
+  { id: "todos", nome: "Todos os jogos", jogos: 0, preco: 4.9, dest: true, sub: "e todos os jogos novos que chegarem" },
 ] };
 export function valorDe(n, pacote) {
   const p = PRECO.pacotes.find((x) => x.id === pacote);
   if (p && (!p.jogos || n <= p.jogos)) return p.preco;
-  const ps = PRECO.pacotes.filter((x) => x.jogos && n <= x.jogos).sort((a, b) => a.preco - b.preco)[0];
+  const ps = PRECO.pacotes.filter((x) => x.jogos && !x.oculto && n <= x.jogos).sort((a, b) => a.preco - b.preco)[0];
   return Math.min(Math.round(n * PRECO.avulso * 100) / 100, ps ? ps.preco : Infinity, PRECO.pacotes.find((x) => !x.jogos).preco);
 }
 export default function handler(req, res) {

@@ -90,7 +90,7 @@
     <div class="passos" style="margin-top:18px">
       <article class="passo"><b>1</b><h3>Conte quem ele é</h3><p>Nome, idade e quem da família aparece.</p></article>
       <article class="passo"><b>2</b><h3>Escolha os jogos</h3><p>Monte o pacote do jeito que ele gosta.</p></article>
-      <article class="passo"><b>3</b><h3>Jogue na hora</h3><p>O jogo grátis abre na hora, num link só dele. Gostou? Libere todos os jogos por R&#36; 9,90.</p></article>
+      <article class="passo"><b>3</b><h3>Jogue na hora</h3><p>O jogo grátis abre na hora, num link só dele. Gostou? Libere todos os jogos por R&#36; 4,90 por 1 ano.</p></article>
     </div>
   </section>
 
@@ -151,11 +151,11 @@
     </article>`;
   desenha();
   const f = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  document.getElementById('precos-l').innerHTML = d.preco.pacotes.map((x) => `
+  document.getElementById('precos-l').innerHTML = `<div class="preco"><small>Grátis</small><b>R$ 0</b><ul><li>1 jogo à escolha</li><li>Com o nome da criança e da família</li><li>Sem cartão</li></ul><a class="btn sm" href="/criar">Criar grátis</a></div>` + d.preco.pacotes.filter((x) => !x.oculto).map((x) => `
     <div class="preco ${x.dest ? 'dest' : ''}">${x.dest ? '<span class="tag">Mais escolhido</span>' : ''}<small>${x.nome}</small><b>${f(x.preco)}</b>
-      <ul><li>${x.jogos ? x.jogos + ' jogos à escolha' : 'Todos os jogos'}</li><li>${x.jogos ? f(x.preco / x.jogos) + ' por jogo' : 'Inclui os jogos novos que chegarem'}</li><li>1 ano de acesso</li></ul>
+      <ul><li>${x.jogos ? x.jogos + ' jogos à escolha' : 'Todos os jogos'}</li><li>${x.jogos ? f(x.preco / x.jogos) + ' por jogo' : 'Sempre com atualizações: os jogos novos entram sozinhos'}</li><li>1 ano de acesso</li></ul>
       <a class="btn sm ${x.dest ? 'cor' : ''}" href="/criar?pacote=${x.id}">Escolher</a></div>`).join('');
-  document.getElementById('ofs-topo').innerHTML = `<a class="of gr" href="/criar"><span>1 jogo</span><b>Grátis</b><small>Criar agora</small></a>` + d.preco.pacotes.map((x) => `<a class="of ${x.dest ? 'dest' : ''}" href="/criar?pacote=${x.id}">${x.dest ? '<i>Mais escolhido</i>' : ''}<span>${x.jogos ? x.jogos + ' jogos' : 'Todos os ' + prontos.length}</span><b>${f(x.preco)}</b><small>Comprar</small></a>`).join('');
+  document.getElementById('ofs-topo').innerHTML = `<a class="of gr" href="/criar"><span>1 jogo</span><b>Grátis</b><small>Criar agora</small></a>` + d.preco.pacotes.filter((x) => !x.oculto).map((x) => `<a class="of ${x.dest ? 'dest' : ''}" href="/criar?pacote=${x.id}">${x.dest ? '<i>Mais escolhido</i>' : ''}<span>${x.jogos ? x.jogos + ' jogos' : 'Todos os ' + prontos.length}</span><b>${f(x.preco)}</b><small>Comprar</small></a>`).join('');
 })();
 </script>
 </body></html>

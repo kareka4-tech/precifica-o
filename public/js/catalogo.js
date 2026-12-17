@@ -26,6 +26,7 @@ Object.assign(globalThis.CAPA, {
 });
 Object.assign(globalThis.CAPA, {
   corrida: { e: '🏃', c: 'linear-gradient(135deg,#ffd6e6,#c9ecff)' },
+  pista: { e: '🏁', c: 'linear-gradient(135deg,#c9ecff,#c8f2b0)' },
   ingles: { e: '🇺🇸', c: 'linear-gradient(135deg,#c9ecff,#ffe7a6)' },
   baloes: { e: '🎈', c: 'linear-gradient(135deg,#ffd6e6,#ffe7a6)' },
 });

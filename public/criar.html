@@ -62,7 +62,7 @@ let CAT = null;
 const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const PAC = new URLSearchParams(location.search).get('pacote') || '', GRATIS = !PAC;
 if (GRATIS) { document.getElementById('tit').textContent = 'Crie um jogo grátis para o seu filho'; }
-function valor(n) { const P = CAT.preco.pacotes, p = P.find((x) => x.id === PAC); if (p && (!p.jogos || n <= p.jogos)) return p.preco; const ps = P.filter((x) => x.jogos && n <= x.jogos).sort((a, b) => a.preco - b.preco)[0]; return Math.min(n * CAT.preco.avulso, ps ? ps.preco : Infinity, P.find((x) => !x.jogos).preco); }
+function valor(n) { const P = CAT.preco.pacotes, p = P.find((x) => x.id === PAC); if (p && (!p.jogos || n <= p.jogos)) return p.preco; const ps = P.filter((x) => x.jogos && !x.oculto && n <= x.jogos).sort((a, b) => a.preco - b.preco)[0]; return Math.min(n * CAT.preco.avulso, ps ? ps.preco : Infinity, P.find((x) => !x.jogos).preco); }
 let mexeu = false;
 const LIM = () => CAT?.preco.pacotes.find((x) => x.id === PAC)?.jogos || 0;
 function sugere() {

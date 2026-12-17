@@ -23,6 +23,7 @@ const JOGO = {
   cobrinha: { nome: 'Cobrinha', mod: M('cobrinha'), idadePropria: true },
   frutas2048: { nome: '2048 de Frutas', mod: M('frutas2048'), idadePropria: true },
   corrida: { nome: 'Corrida Infinita', mod: M('corrida'), idadePropria: true },
+  pista: { nome: 'Corrida na Pista', mod: M('pista'), idadePropria: true },
 };
 // fase interna pela idade (jogos sem dificuldade própria): os maiores começam mais à frente
 const pula = (idade) => (idade >= 11 ? 10 : idade >= 9 ? 5 : 0);
@@ -118,7 +119,7 @@ async function ofertas() {
   const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const pix = (o) => import('/js/pix.js').then((m) => m.pagarPix({ codigo: C.codigo, onPago: () => location.reload(), ...o }));
   let pk = [];
-  try { const cat = await (await fetch('/api/catalogo')).json(); pk = cat.preco.pacotes; CAT_J = cat.jogos; } catch { pk = [{ id: 'todos', nome: 'Todos os jogos', preco: 9.9, dest: true }]; }
+  try { const cat = await (await fetch('/api/catalogo')).json(); pk = cat.preco.pacotes.filter((x) => !x.oculto); CAT_J = cat.jogos; } catch { pk = [{ id: 'todos', nome: 'Todos os jogos', preco: 4.9, dest: true }]; }
   const tem = C.jogos.length, total = tem + trancados().length;
   const uteis = pk.filter((x) => !x.jogos || (x.jogos > tem && x.jogos < total));
   const box = document.getElementById('ofs');
